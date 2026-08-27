@@ -254,6 +254,113 @@ const GOO_OFFICER_PAL = {
   W: "#ffd6ff",
 };
 
+// ------------------------------------------------ alien fofinho (rosa kawaii)
+const CUTE_PAL = {
+  P: "#ffb6c8", // corpo
+  h: "#ff4d7d", // coração / antena
+  W: "#ffffff", // branco do olho
+  E: "#4a2b38", // pupila
+  s: "#ffffff", // brilho do olho
+  r: "#ff85a8", // bochecha
+  m: "#d14d72", // boca
+  F: "#f49cb4", // pezinhos
+  x: "#8a5568", // olhinhos X (dano)
+  t: "#9ad7ff", // lágrima
+};
+
+const CUTE_WALK_A = [
+  ".......hh.....",
+  "......hhhh....",
+  ".......hh.....",
+  ".......P......",
+  "....PPPPPP....",
+  "...PPPPPPPP...",
+  "..PPPPPPPPPP..",
+  ".PPWWWPPWWWPP.",
+  ".PPWEsPPsEWPP.",
+  ".PPPPPPPPPPPP.",
+  ".PPrPPPPPPPrP.",
+  "..PPPPPPPPPP..",
+  "..PPPmmmPPP...",
+  "...PPPPPPPP...",
+  "....PPPPPP....",
+  "....PP..PP....",
+  "...FF....FF...",
+  "..FF......FF..",
+];
+
+const CUTE_WALK_B = [
+  ".......hh.....",
+  "......hhhh....",
+  ".......hh.....",
+  ".......P......",
+  "....PPPPPP....",
+  "...PPPPPPPP...",
+  "..PPPPPPPPPP..",
+  ".PPWWWPPWWWPP.",
+  ".PPWEsPPsEWPP.",
+  ".PPPPPPPPPPPP.",
+  ".PPrPPPPPPPrP.",
+  "..PPPPPPPPPP..",
+  "..PPPmmmPPP...",
+  "...PPPPPPPP...",
+  "....PPPPPP....",
+  "...PP....PP...",
+  "..FF......FF..",
+  ".FF........FF.",
+];
+
+const CUTE_ATTACK = [
+  ".......hh.....",
+  "......hhhh....",
+  ".......hh.....",
+  ".......P......",
+  "....PPPPPP....",
+  "...PPPPPPPP...",
+  "..PPPPPPPPPP..",
+  ".PPWWWPPWWWPP.",
+  ".PPWEsPPsEWPP.",
+  ".PPPPPPPPPPPP.",
+  ".PPrPPPPPPPrP.",
+  "..PPPPPPPPPP..",
+  "..PPmmmmPPPP..",
+  "...PPhhPPPP...",
+  "...PPhhPPPP...",
+  "....PPPPPP....",
+  "....PP..PP....",
+  "...FF....FF...",
+];
+
+const CUTE_PAIN = [
+  ".......hh.....",
+  "......hhhh....",
+  ".......hh.....",
+  ".......P......",
+  "....PPPPPP....",
+  "...PPPPPPPP...",
+  "..PPPPPPPPPP..",
+  ".PPx.xPPx.xPP.",
+  ".PP.x.PP.x.PP.",
+  ".PPtPPPPPPPPP.",
+  ".PPrPPPPPPPrP.",
+  "..PPPPPPPPPP..",
+  "..PPPmmmPPP...",
+  "...PPPPPPPP...",
+  "....PPPPPP....",
+  "....PP..PP....",
+  "...FF....FF...",
+  "..FF......FF..",
+];
+
+const CUTE_GOO = [
+  "...PPPPPPPP...",
+  ".PPxPPPPPPxPP.",
+  "PPPPPPPPPPPPPP",
+  "PPPPmmmmPPPPPP",
+  ".PPPPPPPPPPPP.",
+  "..PPPPPPPPPP..",
+];
+
 // ------------------------------------------------ guaraná (vida)
 const GUARANA_PAL = {
   k: "#f2b21c", // tampa
@@ -420,6 +527,11 @@ export interface SpriteSet {
   officerPain: HTMLCanvasElement;
   corpse: HTMLCanvasElement;
   corpseOfficer: HTMLCanvasElement;
+  cuteWalkA: HTMLCanvasElement;
+  cuteWalkB: HTMLCanvasElement;
+  cuteAttack: HTMLCanvasElement;
+  cutePain: HTMLCanvasElement;
+  cuteGoo: HTMLCanvasElement;
   medkit: HTMLCanvasElement;
   ammo: HTMLCanvasElement;
   treasure: HTMLCanvasElement;
@@ -444,6 +556,11 @@ export function buildSprites(): SpriteSet {
     officerPain: drawPixels(OFFICER_PAIN, OFFICER_PAL),
     corpse: drawPixels(GOO_ROWS, GOO_PAL),
     corpseOfficer: drawPixels(GOO_ROWS, GOO_OFFICER_PAL),
+    cuteWalkA: drawPixels(CUTE_WALK_A, CUTE_PAL),
+    cuteWalkB: drawPixels(CUTE_WALK_B, CUTE_PAL),
+    cuteAttack: drawPixels(CUTE_ATTACK, CUTE_PAL),
+    cutePain: drawPixels(CUTE_PAIN, CUTE_PAL),
+    cuteGoo: drawPixels(CUTE_GOO, CUTE_PAL),
     medkit: drawPixels(GUARANA_ROWS, GUARANA_PAL),
     ammo: drawPixels(AMMO_ROWS, AMMO_PAL),
     treasure: drawPixels(GEM_ROWS, GEM_PAL),

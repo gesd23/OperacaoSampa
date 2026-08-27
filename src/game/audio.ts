@@ -7,6 +7,9 @@ export type SfxName =
   | "pain"
   | "death"
   | "alert"
+  | "cuteShoot"
+  | "cuteSqueak"
+  | "cuteDeath"
   | "pickup"
   | "treasure"
   | "health"
@@ -109,6 +112,17 @@ export class Sfx {
       case "alert": // uivo de alarme alien
         this.tone("sawtooth", 240, 780, 0.15, 0.26);
         this.tone("sawtooth", 780, 300, 0.13, 0.26, 0.14);
+        break;
+      case "cuteShoot": // pop de coraçãozinho
+        this.tone("sine", 900, 1400, 0.1, 0.22);
+        this.tone("sine", 1200, 700, 0.08, 0.18, 0.05);
+        break;
+      case "cuteSqueak": // guincho fofo
+        this.tone("sine", 1300, 900, 0.12, 0.2);
+        break;
+      case "cuteDeath": // muxoxo triste
+        this.tone("sine", 1100, 300, 0.3, 0.22);
+        this.tone("sine", 800, 250, 0.26, 0.18, 0.1);
         break;
       case "pickup":
         this.tone("square", 660, 660, 0.06, 0.25);

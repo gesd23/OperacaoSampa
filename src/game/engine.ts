@@ -52,7 +52,7 @@ type EnemyState = "idle" | "alert" | "chase" | "attack" | "pain" | "dead";
 interface Enemy {
   x: number;
   y: number;
-  type: "guard" | "officer";
+  type: "guard" | "officer" | "cutie";
   hp: number;
   maxHp: number;
   state: EnemyState;
@@ -278,14 +278,14 @@ export class Game {
       x: e.x,
       y: e.y,
       type: e.type,
-      hp: e.type === "officer" ? 60 : 25,
-      maxHp: e.type === "officer" ? 60 : 25,
+      hp: e.type === "officer" ? 60 : e.type === "cutie" ? 15 : 25,
+      maxHp: e.type === "officer" ? 60 : e.type === "cutie" ? 15 : 25,
       state: "idle" as EnemyState,
       stateT: 0,
       fireCd: 0,
       hitFlash: 0,
       walkT: Math.random() * 10,
-      speed: e.type === "officer" ? 1.9 : 1.4,
+      speed: e.type === "officer" ? 1.9 : e.type === "cutie" ? 2.5 : 1.4,
     }));
     this.pickups = this.parsed.pickups.map((p, k) => ({
       x: p.x,
@@ -484,8 +484,14 @@ export class Game {
     }
   }
 
-  private spawnBlood(x: number, y: number, n: number) {
-    const colors = ["#4cc95e", "#2c8a3e", "#7fe08a"]; // gosma alienígena
+  private gooColors(type: "guard" | "officer" | "cutie"): string[] {
+    if (type === "cutie") return ["#ff8fab", "#ff4d7d", "#ffb6c8"]; // gosma rosa fofa
+    if (type === "officer") return ["#c98ff0", "#8e44ad", "#d8b4f2"]; // gosma roxa
+    return ["#4cc95e", "#2c8a3e", "#7fe08a"]; // gosma verde
+  }
+
+  private spawnBlood(x: number, y: number, n: number, colors?: string[]) {
+    if (!colors) colors = ["#4cc95e", "#2c8a3e", "#7fe08a"];
     for (let i = 0; i < n; i++) {
       this.particles.push({
         x, y,
@@ -560,16 +566,16 @@ export class Game {
       const dmg = this.weapon === 1 ? 10 : 15;
       best.hp -= dmg;
       best.hitFlash = 0.16;
-      this.spawnBlood(best.x, best.y, 7);
+      this.spawnBlood(best.x, best.y, 7, this.gooColors(best.type));
       this.alertNearby(this.px, this.py, 10);
       if (best.hp <= 0) {
         best.state = "dead";
         best.stateT = 0;
         this.kills++;
-        this.score += best.type === "officer" ? 400 : 100;
-        this.spawnBlood(best.x, best.y, 16);
-        this.sfx.play("death");
-        if (Math.random() < 0.3) {
+        this.score += best.type === "officer" ? 400 : best.type === "cutie" ? 50 : 100;
+        this.spawnBlood(best.x, best.y, 16, this.gooColors(best.type));
+        this.sfx.play(best.type === "cutie" ? "cuteDeath" : "death");
+        if (best.type !== "cutie" && Math.random() < 0.3) {
           this.pickups.push({ x: best.x, y: best.y, type: "ammo", taken: false, phase: Math.random() * 5 });
         }
       } else {
@@ -577,7 +583,7 @@ export class Game {
           best.state = "pain";
           best.stateT = 0;
         }
-        this.sfx.play("pain");
+        this.sfx.play(best.type === "cutie" ? "cuteSqueak" : "pain");
       }
     }
     this.alertNearby(this.px, this.py, this.weapon === 1 ? 12 : 9);
@@ -696,7 +702,7 @@ export class Game {
           if ((dist < 10 && los) || dist < 2.2) {
             e.state = "alert";
             e.stateT = 0;
-            this.sfx.play("alert");
+            this.sfx.play(e.type === "cutie" ? "cuteSqueak" : "alert");
           }
           break;
         case "alert":
@@ -719,16 +725,20 @@ export class Game {
         }
         case "attack":
           if (e.stateT > 0.24 && e.stateT - dt <= 0.24) {
-            this.sfx.play("enemyShoot");
+            this.sfx.play(e.type === "cutie" ? "cuteShoot" : "enemyShoot");
             if (los) {
               const acc = Math.max(0.2, 0.72 - dist * 0.05);
               if (Math.random() < acc) {
                 const dmg =
-                  e.type === "officer" ? 9 + Math.random() * 10 : 6 + Math.random() * 8;
+                  e.type === "officer"
+                    ? 9 + Math.random() * 10
+                    : e.type === "cutie"
+                      ? 3 + Math.random() * 5
+                      : 6 + Math.random() * 8;
                 this.damagePlayer(Math.round(dmg));
               }
             }
-            e.fireCd = e.type === "officer" ? 0.85 : 1.15;
+            e.fireCd = e.type === "officer" ? 0.85 : e.type === "cutie" ? 1.0 : 1.15;
           }
           if (e.stateT > 0.45) { e.state = "chase"; e.stateT = 0; }
           break;
@@ -952,25 +962,27 @@ export class Game {
     const drawables: Drawable[] = [];
     for (const e of this.enemies) {
       let img: HTMLCanvasElement;
-      let hScale = 0.74;
+      let hScale = e.type === "cutie" ? 0.52 : 0.74;
       let flash = e.hitFlash;
+      const isOfficer = e.type === "officer";
+      const isCutie = e.type === "cutie";
       if (e.state === "dead" && e.stateT >= 0.3) {
-        img = e.type === "officer" ? this.spr.corpseOfficer : this.spr.corpse;
-        hScale = 0.16;
+        img = isCutie ? this.spr.cuteGoo : isOfficer ? this.spr.corpseOfficer : this.spr.corpse;
+        hScale = isCutie ? 0.1 : 0.16;
       } else if (e.state === "dead") {
-        // breve espasmo de queda antes de virar corpo
-        img = e.type === "officer" ? this.spr.officerPain : this.spr.guardPain;
+        // breve espasmo de queda antes de virar corpo/gosma
+        img = isCutie ? this.spr.cutePain : isOfficer ? this.spr.officerPain : this.spr.guardPain;
         flash = Math.max(flash, 0.28 * (1 - e.stateT / 0.3));
       } else if (e.state === "attack") {
-        img = e.type === "officer" ? this.spr.officerAttack : this.spr.guardAttack;
+        img = isCutie ? this.spr.cuteAttack : isOfficer ? this.spr.officerAttack : this.spr.guardAttack;
       } else if (e.state === "pain") {
-        img = e.type === "officer" ? this.spr.officerPain : this.spr.guardPain;
+        img = isCutie ? this.spr.cutePain : isOfficer ? this.spr.officerPain : this.spr.guardPain;
       } else if (e.state === "chase" || e.state === "alert") {
-        img = Math.floor(e.walkT) % 2 === 0
-          ? (e.type === "officer" ? this.spr.officerWalkA : this.spr.guardWalkA)
-          : (e.type === "officer" ? this.spr.officerWalkB : this.spr.guardWalkB);
+        const frameA = isCutie ? this.spr.cuteWalkA : isOfficer ? this.spr.officerWalkA : this.spr.guardWalkA;
+        const frameB = isCutie ? this.spr.cuteWalkB : isOfficer ? this.spr.officerWalkB : this.spr.guardWalkB;
+        img = Math.floor(e.walkT) % 2 === 0 ? frameA : frameB;
       } else {
-        img = e.type === "officer" ? this.spr.officerWalkA : this.spr.guardWalkA;
+        img = isCutie ? this.spr.cuteWalkA : isOfficer ? this.spr.officerWalkA : this.spr.guardWalkA;
       }
       drawables.push({ x: e.x, y: e.y, img, hScale, flash, liftPx: 0 });
     }
@@ -1158,6 +1170,8 @@ export class Game {
     let id = cell;
     if (cell === 1 && (cx * 7 + cy * 13) % 4 === 0) id = 9;
     else if (cell === 2 && (cx * 3 + cy * 11) % 5 === 0) id = 10;
+    else if (cell === 1 && (cx * 5 + cy * 7) % 9 === 0) id = 11; // VOTE NO PITTA (tijolo)
+    else if (cell === 2 && (cx * 5 + cy * 7) % 11 === 0) id = 12; // VOTE NO PITTA (concreto)
     const frames = this.walls.get(id) ?? this.walls.get(1)!;
     return frames[0];
   }
@@ -1260,7 +1274,7 @@ export class Game {
     }
     for (const e of this.enemies) {
       if (e.state === "dead" || e.state === "idle") continue;
-      g.fillStyle = e.type === "officer" ? "#8ecbff" : "#ff7b3d";
+      g.fillStyle = e.type === "officer" ? "#8ecbff" : e.type === "cutie" ? "#ff8fab" : "#ff7b3d";
       g.fillRect(Math.round(e.x * S) - 1, Math.round(e.y * S) - 1, 3, 3);
     }
     // jogador

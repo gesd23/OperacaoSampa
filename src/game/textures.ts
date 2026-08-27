@@ -172,7 +172,45 @@ const GLYPHS: Record<string, string[]> = {
   S: ["111", "100", "111", "001", "111"],
   A: ["010", "101", "111", "101", "101"],
   D: ["110", "101", "101", "101", "110"],
+  V: ["101", "101", "101", "101", "010"],
+  O: ["111", "101", "101", "101", "111"],
+  N: ["101", "111", "111", "101", "101"],
+  P: ["111", "101", "111", "100", "100"],
 };
+
+/** coração pixel (5x5) */
+function drawHeart(g: CanvasRenderingContext2D, x: number, y: number, color: string) {
+  g.fillStyle = color;
+  const heart = [".h.h.", "hhhhh", "hhhhh", ".hhh.", "..h.."];
+  for (let r = 0; r < heart.length; r++)
+    for (let c = 0; c < 5; c++)
+      if (heart[r][c] === "h") g.fillRect(x + c, y + r, 1, 1);
+}
+
+/** 11/12 — muro grafitado "VOTE NO PITTA ❤" (campanha paulistana clássica) */
+function pittaTexture(base: "brick" | "concrete"): HTMLCanvasElement {
+  const c = base === "brick" ? brickTexture() : concreteTexture();
+  const g = c.getContext("2d")!;
+  // cartaz colado na parede
+  g.fillStyle = "rgba(240,235,220,0.94)";
+  g.fillRect(4, 14, 56, 36);
+  g.fillStyle = "#c8322b";
+  g.fillRect(4, 14, 56, 3);
+  g.fillRect(4, 47, 56, 3);
+  drawWord(g, "VOTE NO", 6, 19, 2, "#1a5fb4");
+  drawWord(g, "PITTA", 13, 31, 2, "#c8322b");
+  // corações pixel
+  drawHeart(g, 8, 6, "#ff4d7d");
+  drawHeart(g, 51, 4, "#ff4d7d");
+  drawHeart(g, 12, 53, "#ff7d9c");
+  drawHeart(g, 47, 53, "#ff4d7d");
+  // corações emoji
+  g.font = "11px serif";
+  g.fillText("❤", 27, 12);
+  g.fillText("❤", 2, 34);
+  g.fillText("❤", 50, 42);
+  return c;
+}
 
 function drawWord(g: CanvasRenderingContext2D, word: string, x0: number, y0: number, px: number, color: string) {
   g.fillStyle = color;
@@ -413,5 +451,7 @@ export function buildTextures(): TexSet {
   walls.set(8, lampFrames());
   walls.set(9, [slimeBrickTexture()]);
   walls.set(10, [dampConcreteTexture()]);
+  walls.set(11, [pittaTexture("brick")]);
+  walls.set(12, [pittaTexture("concrete")]);
   return { walls, floor: floorTile(), ceil: ceilTile() };
 }

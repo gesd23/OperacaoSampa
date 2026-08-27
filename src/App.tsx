@@ -144,8 +144,11 @@ export default function App() {
                 <p className="font-term text-[17px] leading-[1.15] text-[#cfe6d4]">
                   Um disco caiu no Vale do Anhangabaú e os túneis do Metrô Sé
                   viraram ninho — o Mercadão, despensa. Você é o
-                  <span className="text-[#ffd94a]"> AGENTE SAMPA</span>. Limpe os
-                  andares, pegue o elevador de fuga e mande os verdes de volta pra casa.
+                  <span className="text-[#ffd94a]"> AGENTE SAMPA</span>. Tem rastejador
+                  verde, comandante roxo e os tais{" "}
+                  <span className="text-[#ff8fab]">fofinhos</span> — não se engane, esses
+                  também mordem. Limpe os andares, pegue o elevador de fuga e mande todo
+                  mundo de volta pra casa.
                 </p>
               </div>
 
