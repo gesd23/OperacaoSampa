@@ -11,15 +11,15 @@ export interface LevelDef {
 }
 
 const MAP_1: LevelDef = {
-  name: "Metrô Sé",
-  subtitle: "TÚNEIS INFESTADOS",
+  name: "Anhangabaú",
+  subtitle: "VALE SUBTERRÂNEO",
   rows: [
     "########################",
     "#P.......C.............#",
     "#...##....####....t....#",
     "#...#t.#..#..#..##.##..#",
     "#...##D#..#h.#..#...#..#",
-    "#.......#.####..##D##..#",
+    "#..M....#.####..##D##..#",
     "#..###..#...C...#....#.#",
     "#..#GG..#.##F##.#.##.#.#",
     "#..#..D.#.#t..#.#.#a.#.#",
@@ -55,7 +55,7 @@ const MAP_2: LevelDef = {
     "#..###.#.....B.B.##.B..#",
     "#..#O..#.#####.B.#..B..#",
     "#..#..D#.#t..#.B.#a.B..#",
-    "#..#..#..#.C.#.#.#..#..#",
+    "#..#..#..#.C.#.#.#.L#..#",
     "#..####..##D##.#.##.#..#",
     "#.....G..#....B.#....#.#",
     "#..####..#.#F#B.####.#.#",
@@ -67,12 +67,43 @@ const MAP_2: LevelDef = {
     "#..#...###.G.#.###.SS..#",
     "#..T........##....SEx..#",
     "#...G......K.......SS..#",
-    "#..........C...........#",
+    "#....M.....C...........#",
     "########################",
   ],
 };
 
-export const LEVELS: LevelDef[] = [MAP_1, MAP_2];
+const MAP_3: LevelDef = {
+  name: "Minhocão",
+  subtitle: "COBERTURA DO VIADUTO",
+  rows: [
+    "########################",
+    "#P.....................#",
+    "#..##....##....##....#.#",
+    "#..#L....#t....#.....#.#",
+    "#..#..M..#..O..#..C..#.#",
+    "#..##....##....##..###.#",
+    "#......................#",
+    "#.###..#####..#####..###",
+    "#...#..#...#..#...#....#",
+    "#.G.#..#.h.#..#.a.#..K.#",
+    "#...#..#...#..#...#....#",
+    "#.###..##D##..##D##..###",
+    "#......................#",
+    "#..##....##....##....#.#",
+    "#..#.....#O....#L....#.#",
+    "#..#..C..#..T..#..M..#.#",
+    "#..#..K..#.....#.....#.#",
+    "#..##....##....##..###.#",
+    "#......................#",
+    "#..###..###..###..###..#",
+    "#....#..#..h.#..#....#.#",
+    "#.a..#.G#....#..#.O..#.#",
+    "#..O....#..M.....SSEx..#",
+    "########################",
+  ],
+};
+
+export const LEVELS: LevelDef[] = [MAP_1, MAP_2, MAP_3];
 
 // ---------------------------------------------------------------- parsing
 
@@ -81,7 +112,7 @@ export type PickupType = "health" | "ammo" | "treasure" | "crown";
 export interface EnemySpawn {
   x: number;
   y: number;
-  type: "guard" | "officer" | "cutie" | "torcedor";
+  type: "guard" | "officer" | "cutie" | "torcedor" | "palmeirense" | "motoboy";
 }
 
 export interface PickupSpawn {
@@ -146,6 +177,12 @@ export function parseLevel(def: LevelDef): ParsedLevel {
           break;
         case "K":
           enemies.push({ x: x + 0.5, y: y + 0.5, type: "torcedor" });
+          break;
+        case "L":
+          enemies.push({ x: x + 0.5, y: y + 0.5, type: "palmeirense" });
+          break;
+        case "M":
+          enemies.push({ x: x + 0.5, y: y + 0.5, type: "motoboy" });
           break;
         case "h":
           pickups.push({ x: x + 0.5, y: y + 0.5, type: "health" });

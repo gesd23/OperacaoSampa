@@ -253,6 +253,12 @@ const GOO_OFFICER_PAL = {
   E: "#120818",
   W: "#ffd6ff",
 };
+const GOO_YELLOW_PAL = {
+  g: "#e8c34a",
+  G: "#b8962f",
+  E: "#3a2f0a",
+  W: "#fff3b0",
+};
 
 // ------------------------------------------------ alien fofinho (rosa kawaii)
 const CUTE_PAL = {
@@ -661,6 +667,7 @@ export interface SpriteSet {
   officerPain: HTMLCanvasElement;
   corpse: HTMLCanvasElement;
   corpseOfficer: HTMLCanvasElement;
+  gooYellow: HTMLCanvasElement;
   cuteWalkA: HTMLCanvasElement;
   cuteWalkB: HTMLCanvasElement;
   cuteAttack: HTMLCanvasElement;
@@ -696,6 +703,7 @@ export function buildSprites(): SpriteSet {
     officerPain: drawPixels(OFFICER_PAIN, OFFICER_PAL),
     corpse: drawPixels(GOO_ROWS, GOO_PAL),
     corpseOfficer: drawPixels(GOO_ROWS, GOO_OFFICER_PAL),
+    gooYellow: drawPixels(GOO_ROWS, GOO_YELLOW_PAL),
     cuteWalkA: drawPixels(CUTE_WALK_A, CUTE_PAL),
     cuteWalkB: drawPixels(CUTE_WALK_B, CUTE_PAL),
     cuteAttack: drawPixels(CUTE_ATTACK, CUTE_PAL),

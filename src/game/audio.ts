@@ -22,7 +22,9 @@ export type SfxName =
   | "whistle"
   | "sadTrombone"
   | "thwack"
-  | "swap";
+  | "swap"
+  | "horn"
+  | "vroom";
 
 export class Sfx {
   private ctx: AudioContext | null = null;
