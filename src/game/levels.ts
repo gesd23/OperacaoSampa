@@ -1,0 +1,165 @@
+// Mapas dos andares. Legenda:
+// '#' tijolo | 'S' pedra | 'B' painel azul | 'W' madeira | 'F' tijolo c/ bandeira
+// 'D' porta | 'E' elevador de saída | 'x' gatilho de saída
+// 'P' jogador | 'G' guarda | 'O' oficial
+// 'h' kit médico | 'a' munição | 't' tesouro | 'T' coroa
+
+export interface LevelDef {
+  name: string;
+  subtitle: string;
+  rows: string[];
+}
+
+const MAP_1: LevelDef = {
+  name: "ANDAR 1",
+  subtitle: "FUGA DO CASTELO",
+  rows: [
+    "########################",
+    "#P.....................#",
+    "#...##....####....t....#",
+    "#...#t.#..#..#..##.##..#",
+    "#...##D#..#h.#..#...#..#",
+    "#.......#.####..##D##..#",
+    "#..###..#.......#....#.#",
+    "#..#GG..#.##F##.#.##.#.#",
+    "#..#..D.#.#t..#.#.#a.#.#",
+    "#..#..#.#.#...#.#.#..#.#",
+    "#..####.#.##D##.#.##.#.#",
+    "#.......#.....#.#....#.#",
+    "#..####.###.#.#.####.#.#",
+    "#..#..#.#O#.#.#....#.#.#",
+    "#..#a.#.#.#.#.###..#.#.#",
+    "#..##.#.#.#.#...#..#.#.#",
+    "#..#..#.#.#.###.#..#.#.#",
+    "#..#.##.#.#...D.#..#.#.#",
+    "#..#....#.###.#.#..#.#.#",
+    "#..##.###...G.#.##.SS..#",
+    "#..t.......###..#.SEx..#",
+    "#..................SS..#",
+    "#......................#",
+    "########################",
+  ],
+};
+
+const MAP_2: LevelDef = {
+  name: "ANDAR 2",
+  subtitle: "BUNKER AZUL",
+  rows: [
+    "########################",
+    "#P.....................#",
+    "#...BB...BBBB....G.....#",
+    "#...#..B.#..B..##.##...#",
+    "#...##.#.#h.B..#...B...#",
+    "#...G..#.#..B..##D##...#",
+    "#......#.####..B....B..#",
+    "#..###.#.....B.B.##.B..#",
+    "#..#O..#.#####.B.#..B..#",
+    "#..#..D#.#t..#.B.#a.B..#",
+    "#..#..#..#...#.#.#..#..#",
+    "#..####..##D##.#.##.#..#",
+    "#.....G..#....B.#....#.#",
+    "#..####..#.#F#B.####.#.#",
+    "#..#..#..#.#OB.....#.#.#",
+    "#..#a.#..#.#..####.#.#.#",
+    "#..##.#..#.#..#..#.#.#.#",
+    "#..#..#..#.##D#..#.#.#.#",
+    "#..#.##..#...#...#.#.#.#",
+    "#..#...###.G.#.###.SS..#",
+    "#..T........##....SEx..#",
+    "#...G..............SS..#",
+    "#......................#",
+    "########################",
+  ],
+};
+
+export const LEVELS: LevelDef[] = [MAP_1, MAP_2];
+
+// ---------------------------------------------------------------- parsing
+
+export type PickupType = "health" | "ammo" | "treasure" | "crown";
+
+export interface EnemySpawn {
+  x: number;
+  y: number;
+  type: "guard" | "officer";
+}
+
+export interface PickupSpawn {
+  x: number;
+  y: number;
+  type: PickupType;
+}
+
+export interface ParsedLevel {
+  w: number;
+  h: number;
+  grid: Uint8Array; // 0 vazio | 1..7 parede | 5 porta | 6 saída
+  doorKeys: number[];
+  playerStart: { x: number; y: number; dir: number };
+  enemies: EnemySpawn[];
+  pickups: PickupSpawn[];
+  exitTile: { x: number; y: number } | null;
+}
+
+const WALL_ID: Record<string, number> = {
+  "#": 1,
+  S: 2,
+  B: 3,
+  W: 4,
+  D: 5,
+  E: 6,
+  F: 7,
+};
+
+export function parseLevel(def: LevelDef): ParsedLevel {
+  const rows = def.rows;
+  const h = rows.length;
+  const w = Math.max(...rows.map((r) => r.length));
+  const grid = new Uint8Array(w * h);
+  const doorKeys: number[] = [];
+  const enemies: EnemySpawn[] = [];
+  const pickups: PickupSpawn[] = [];
+  let playerStart = { x: 1.5, y: 1.5, dir: 0 };
+  let exitTile: { x: number; y: number } | null = null;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const ch = x < rows[y].length ? rows[y][x] : "#";
+      const idx = y * w + x;
+      if (WALL_ID[ch] !== undefined) {
+        grid[idx] = WALL_ID[ch];
+        if (ch === "D") doorKeys.push(idx);
+        continue;
+      }
+      switch (ch) {
+        case "P":
+          playerStart = { x: x + 0.5, y: y + 0.5, dir: 0 };
+          break;
+        case "G":
+          enemies.push({ x: x + 0.5, y: y + 0.5, type: "guard" });
+          break;
+        case "O":
+          enemies.push({ x: x + 0.5, y: y + 0.5, type: "officer" });
+          break;
+        case "h":
+          pickups.push({ x: x + 0.5, y: y + 0.5, type: "health" });
+          break;
+        case "a":
+          pickups.push({ x: x + 0.5, y: y + 0.5, type: "ammo" });
+          break;
+        case "t":
+          pickups.push({ x: x + 0.5, y: y + 0.5, type: "treasure" });
+          break;
+        case "T":
+          pickups.push({ x: x + 0.5, y: y + 0.5, type: "crown" });
+          break;
+        case "x":
+          exitTile = { x, y };
+          break;
+        default:
+          break;
+      }
+    }
+  }
+  return { w, h, grid, doorKeys, playerStart, enemies, pickups, exitTile };
+}
