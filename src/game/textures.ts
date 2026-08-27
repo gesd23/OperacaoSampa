@@ -1,7 +1,8 @@
 // Texturas de parede 64x64 — tema "Operação Sampa": São Paulo invadida por aliens.
 // IDs: 1 tijolo paulista | 2 concreto (Copan) | 3 azulejo do metrô | 4 grafite
 //      5 porta "SAÍDA" | 6 elevador "SAÍDA" | 7 parede c/ bandeira | 8 lampião (3 frames)
-//      9 tijolo c/ gosma alien | 10 concreto úmido (variações determinísticas)
+//      9 tijolo c/ gosma alien | 10 concreto úmido | 11/12 cartaz VOTE NO PITTA
+//      13 placa AV PAULISTA | 14 mural do Minhocão (variações determinísticas)
 
 export const TEX = 64;
 
@@ -397,22 +398,66 @@ function dampConcreteTexture(): HTMLCanvasElement {
 }
 
 // ------------------------------------------------- piso e teto (buffers 64x64)
-const FLOOR_PAL = [0x2b2926, 0x33302b, 0x242220, 0x3a362e];
+const FLOOR_PAL = [0x26282b, 0x2e3033, 0x1f2124, 0x33363a];
 const CEIL_PAL = [0x20262c, 0x272e35, 0x181d22, 0x2d343c];
 
+/** asfalto rachado com poças refletindo o céu */
 function floorTile(): Uint32Array {
   const buf = new Uint32Array(TEX * TEX);
   const rand = rng(1313);
+  // manchas de asfalto
+  const blob: Array<{ x: number; y: number; r: number }> = [];
+  for (let i = 0; i < 7; i++)
+    blob.push({ x: rand() * TEX, y: rand() * TEX, r: 4 + rand() * 7 });
+  // poças (2 por tile)
+  const puddles = [
+    { x: 16, y: 20, rx: 9, ry: 5 },
+    { x: 47, y: 48, rx: 7, ry: 4 },
+  ];
+  const inPuddle = (x: number, y: number) =>
+    puddles.some(
+      (p) => ((x - p.x) * (x - p.x)) / (p.rx * p.rx) + ((y - p.y) * (y - p.y)) / (p.ry * p.ry) < 1
+    );
   for (let y = 0; y < TEX; y++) {
     for (let x = 0; x < TEX; x++) {
-      const mortar = x % 32 < 2 || ((y + (Math.floor(x / 32) % 2) * 16) % 32) < 2;
       let col: number;
-      if (mortar) col = 0x17150f;
-      else {
+      if (inPuddle(x, y)) {
+        const r = rand();
+        col = r < 0.72 ? 0x31414f : r < 0.9 ? 0x3d5266 : 0x59748c; // reflexo do céu
+      } else {
         const r = rand();
         col = FLOOR_PAL[r < 0.5 ? 0 : r < 0.8 ? 1 : r < 0.92 ? 2 : 3];
+        for (const b of blob) {
+          const dx = x - b.x, dy = y - b.y;
+          if (dx * dx + dy * dy < b.r * b.r) { col = 0x1b1d20; break; }
+        }
       }
       buf[y * TEX + x] = 0xff000000 | ((col & 0xff) << 16) | (col & 0xff00) | ((col >> 16) & 0xff);
+    }
+  }
+  // rachaduras
+  const crack = (sx: number, sy: number, len: number) => {
+    let x = sx, y = sy;
+    for (let i = 0; i < len; i++) {
+      const ix = Math.floor(x), iy = Math.floor(y);
+      if (ix >= 0 && ix < TEX && iy >= 0 && iy < TEX && !inPuddle(ix, iy))
+        buf[iy * TEX + ix] = 0xff000000 | 0x101114;
+      x += (rand() - 0.4) * 2.2;
+      y += (rand() - 0.2) * 1.8;
+    }
+  };
+  crack(8, 4, 14);
+  crack(52, 10, 12);
+  crack(30, 40, 16);
+  crack(5, 55, 12);
+  // borda das poças (asfalto molhado mais escuro)
+  for (const p of puddles) {
+    for (let a = 0; a < 40; a++) {
+      const ang = (a / 40) * Math.PI * 2;
+      const ix = Math.floor(p.x + Math.cos(ang) * (p.rx + 1));
+      const iy = Math.floor(p.y + Math.sin(ang) * (p.ry + 1));
+      if (ix >= 0 && ix < TEX && iy >= 0 && iy < TEX)
+        buf[iy * TEX + ix] = 0xff000000 | 0x1c2126;
     }
   }
   return buf;
@@ -431,6 +476,64 @@ function ceilTile(): Uint32Array {
     }
   }
   return buf;
+}
+
+/** 13 — tijolo com placa de rua "AV PAULISTA" */
+function streetSignTexture(): HTMLCanvasElement {
+  const c = brickTexture();
+  const g = c.getContext("2d")!;
+  g.fillStyle = "rgba(0,0,0,0.25)";
+  g.fillRect(8, 19, 50, 16);
+  g.fillStyle = "#123c8c";
+  g.fillRect(7, 17, 50, 16);
+  g.strokeStyle = "#e8f0ff";
+  g.lineWidth = 1;
+  g.strokeRect(8.5, 18.5, 47, 13);
+  drawWord(g, "AV PAULISTA", 11, 21, 1, "#f2f6ff");
+  g.fillStyle = "#8c8c8c";
+  g.fillRect(30, 33, 3, 22);
+  g.fillStyle = "rgba(0,0,0,0.3)";
+  g.fillRect(33, 33, 1, 22);
+  return c;
+}
+
+/** 14 — concreto com mural do Minhocão */
+function minhocaoTexture(): HTMLCanvasElement {
+  const c = concreteTexture();
+  const g = c.getContext("2d")!;
+  const rand = rng(1414);
+  // céu do mural
+  g.fillStyle = "#7fa8c8";
+  g.fillRect(4, 6, 56, 20);
+  g.fillStyle = "#a8c8dc";
+  g.fillRect(4, 6, 56, 6);
+  // solzinho
+  g.fillStyle = "#f2d24a";
+  g.fillRect(48, 9, 5, 5);
+  // viaduto elevado
+  g.fillStyle = "#565b63";
+  g.fillRect(4, 24, 56, 8);
+  g.fillStyle = "#6e747e";
+  g.fillRect(4, 24, 56, 2);
+  // carros no elevado
+  const carCols = ["#c8322b", "#f2b21c", "#e8e8e8", "#2e63b8"];
+  for (let i = 0; i < 5; i++) {
+    g.fillStyle = carCols[i % carCols.length];
+    g.fillRect(7 + i * 11, 26, 6, 3);
+  }
+  // pilares e arcos
+  g.fillStyle = "#565b63";
+  for (let i = 0; i < 4; i++) g.fillRect(8 + i * 14, 32, 6, 22);
+  g.fillStyle = "#3a3e44";
+  for (let i = 0; i < 3; i++) {
+    g.beginPath();
+    g.arc(21 + i * 14, 54, 6, Math.PI, 0);
+    g.fill();
+  }
+  // assinatura do mural
+  drawWord(g, "MINHOCAO", 14, 57, 1, "rgba(240,240,240,0.75)");
+  speckle(g, rand, 90, 0.15, 0.05);
+  return c;
 }
 
 export interface TexSet {
@@ -453,5 +556,7 @@ export function buildTextures(): TexSet {
   walls.set(10, [dampConcreteTexture()]);
   walls.set(11, [pittaTexture("brick")]);
   walls.set(12, [pittaTexture("concrete")]);
+  walls.set(13, [streetSignTexture()]);
+  walls.set(14, [minhocaoTexture()]);
   return { walls, floor: floorTile(), ceil: ceilTile() };
 }

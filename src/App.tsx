@@ -32,6 +32,18 @@ function MgIcon({ dim }: { dim?: boolean }) {
   );
 }
 
+function MortadelaIcon({ dim }: { dim?: boolean }) {
+  return (
+    <svg width="36" height="22" viewBox="0 0 36 22" className={dim ? "opacity-30" : ""}>
+      <rect x="2" y="3" width="32" height="6" fill="#e8a24c" />
+      <rect x="2" y="3" width="32" height="2" fill="#f6c477" />
+      <rect x="1" y="9" width="34" height="3" fill="#f2a8b8" />
+      <rect x="1" y="12" width="34" height="2" fill="#6fe07a" />
+      <rect x="2" y="14" width="32" height="5" fill="#c47f32" />
+    </svg>
+  );
+}
+
 function HeartIcon() {
   return (
     <svg width="12" height="12" viewBox="0 0 12 12">
@@ -111,7 +123,7 @@ export default function App() {
           {screen === "playing" && (
             <div className="absolute top-2 left-2 text-[7px] leading-relaxed text-white/45 pointer-events-none">
               <p>CLIQUE TRAVA O MOUSE • P PAUSA</p>
-              <p>M MAPA • E PORTA • 1/2 ARMAS</p>
+              <p>M MAPA • E PORTA • 1/2/3 ARMAS</p>
             </div>
           )}
 
@@ -126,6 +138,12 @@ export default function App() {
 
           {/* ------------------------------ overlays de estado */}
           {screen === "title" && (
+            <>
+            <img
+              src="https://image.qwenlm.ai/generated-images/07b611d2-9208-4809-bbe3-370657cad625/_result.png"
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover pixelated opacity-40 pointer-events-none"
+            />
             <div className="absolute inset-0 overlay-dim flex flex-col items-center justify-center gap-4 text-center px-4">
               <div>
                 <p className="text-[8px] tracking-[3px] text-[#4cc95e] mb-2 drop-shadow-hard">
@@ -135,7 +153,10 @@ export default function App() {
                   <span className="block text-2xl text-[#e8f5e9] tracking-[8px] drop-shadow-hard">OPERAÇÃO</span>
                   <span className="block text-[96px] text-[#ffd94a] title-glow">SAMPA</span>
                 </h1>
-                <p className="text-[8px] text-white/70 mt-2 drop-shadow-hard">
+                <p className="text-[9px] text-[#ffd94a] mt-2 drop-shadow-hard tracking-[2px]">
+                  EPISÓDIO 1: O CAOS NA SÉ
+                </p>
+                <p className="text-[8px] text-white/70 mt-1 drop-shadow-hard">
                   CAÇADA ALIENÍGENA NO CORAÇÃO DE SÃO PAULO
                 </p>
               </div>
@@ -169,7 +190,7 @@ export default function App() {
                 <p><Key>ESPAÇO</Key> ATIRAR</p>
                 <p><Key>SHIFT</Key> CORRER</p>
                 <p><Key>E</Key> ABRIR PORTA</p>
-                <p><Key>1</Key> <Key>2</Key> ARMAS</p>
+                <p><Key>1</Key> <Key>2</Key> <Key>3</Key> ARMAS</p>
                 <p><Key>P</Key> PAUSA</p>
                 <p><Key>M</Key> MAPA</p>
               </div>
@@ -177,6 +198,7 @@ export default function App() {
                 100% PROCEDURAL — RAYCASTING 320×200 • FEITO EM SÃO PAULO
               </p>
             </div>
+            </>
           )}
 
           {screen === "paused" && (
@@ -309,10 +331,14 @@ export default function App() {
       {/* ------------------------------------------------ HUD estilo Wolf3D */}
       <div className="shrink-0 hud-steel">
         <div className="flex items-stretch gap-2 px-3 py-2">
-          <HudCell label="MUNIÇÃO">
+          <HudCell label="BALAS">
             <div className="flex items-end gap-2">
-              <span className={`hud-number text-3xl ${hud.ammo <= 5 ? "text-[#ff5a4a]" : ""}`}>
-                {String(hud.ammo).padStart(2, "0")}
+              <span
+                className={`hud-number text-3xl ${
+                  hud.weapon === 2 ? "text-[#f2a8b8]" : hud.ammo <= 5 ? "text-[#ff5a4a]" : ""
+                }`}
+              >
+                {hud.weapon === 2 ? "∞" : String(hud.ammo).padStart(2, "0")}
               </span>
               <span className="text-white/50 pb-1"><MgIcon dim={hud.ammo <= 5} /></span>
             </div>
@@ -352,9 +378,12 @@ export default function App() {
               <span className={hud.weapon === 1 ? "text-[#ffd94a]" : "text-white/25"}>
                 <MgIcon />
               </span>
+              <span className={hud.weapon === 2 ? "text-[#ffd94a]" : "text-white/25"}>
+                <MortadelaIcon />
+              </span>
             </div>
             <p className="text-[7px] text-white/55 mt-0.5 tracking-wider">
-              {hud.weapon === 0 ? "PISTOLA" : "METRALHADORA"}
+              {hud.weapon === 0 ? "PISTOLA" : hud.weapon === 1 ? "METRALHADORA" : "MORTADELA"}
             </p>
           </HudCell>
 

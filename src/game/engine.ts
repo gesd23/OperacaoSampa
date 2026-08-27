@@ -52,7 +52,7 @@ type EnemyState = "idle" | "alert" | "chase" | "attack" | "pain" | "dead";
 interface Enemy {
   x: number;
   y: number;
-  type: "guard" | "officer" | "cutie";
+  type: "guard" | "officer" | "cutie" | "torcedor";
   hp: number;
   maxHp: number;
   state: EnemyState;
@@ -158,6 +158,7 @@ export class Game {
   private fireCd = 0;
   private muzzleT = 0;
   private recoil = 0;
+  private swingT = 0;
   private walkT = 0;
   private moving = false;
   private dmgFlash = 0;
@@ -278,14 +279,14 @@ export class Game {
       x: e.x,
       y: e.y,
       type: e.type,
-      hp: e.type === "officer" ? 60 : e.type === "cutie" ? 15 : 25,
-      maxHp: e.type === "officer" ? 60 : e.type === "cutie" ? 15 : 25,
+      hp: e.type === "officer" ? 60 : e.type === "cutie" ? 15 : e.type === "torcedor" ? 35 : 25,
+      maxHp: e.type === "officer" ? 60 : e.type === "cutie" ? 15 : e.type === "torcedor" ? 35 : 25,
       state: "idle" as EnemyState,
       stateT: 0,
       fireCd: 0,
       hitFlash: 0,
       walkT: Math.random() * 10,
-      speed: e.type === "officer" ? 1.9 : e.type === "cutie" ? 2.5 : 1.4,
+      speed: e.type === "officer" ? 1.9 : e.type === "cutie" ? 2.5 : e.type === "torcedor" ? 1.7 : 1.4,
     }));
     this.pickups = this.parsed.pickups.map((p, k) => ({
       x: p.x,
@@ -367,6 +368,7 @@ export class Game {
       if (c === "KeyM") this.minimap = !this.minimap;
       if (c === "Digit1") this.weapon = 0;
       if (c === "Digit2") this.weapon = 1;
+      if (c === "Digit3") this.weapon = 2;
       if (c === "KeyE") this.tryOpenDoor();
     };
     const ku = (e: KeyboardEvent) => this.keys.delete(e.code);
@@ -484,9 +486,10 @@ export class Game {
     }
   }
 
-  private gooColors(type: "guard" | "officer" | "cutie"): string[] {
+  private gooColors(type: "guard" | "officer" | "cutie" | "torcedor"): string[] {
     if (type === "cutie") return ["#ff8fab", "#ff4d7d", "#ffb6c8"]; // gosma rosa fofa
     if (type === "officer") return ["#c98ff0", "#8e44ad", "#d8b4f2"]; // gosma roxa
+    if (type === "torcedor") return ["#9aa3ad", "#6b7480", "#c3cad3"]; // gosma cinza
     return ["#4cc95e", "#2c8a3e", "#7fe08a"]; // gosma verde
   }
 
@@ -517,6 +520,10 @@ export class Game {
   }
 
   private shoot() {
+    if (this.weapon === 2) {
+      this.melee();
+      return;
+    }
     if (this.weapon === 1) {
       if (this.ammo <= 0) { this.sfx.play("empty"); this.weapon = 0; return; }
       this.ammo--;
@@ -572,9 +579,12 @@ export class Game {
         best.state = "dead";
         best.stateT = 0;
         this.kills++;
-        this.score += best.type === "officer" ? 400 : best.type === "cutie" ? 50 : 100;
+        this.score +=
+          best.type === "officer" ? 400 : best.type === "cutie" ? 50 : best.type === "torcedor" ? 250 : 100;
         this.spawnBlood(best.x, best.y, 16, this.gooColors(best.type));
-        this.sfx.play(best.type === "cutie" ? "cuteDeath" : "death");
+        this.sfx.play(
+          best.type === "cutie" ? "cuteDeath" : best.type === "torcedor" ? "sadTrombone" : "death"
+        );
         if (best.type !== "cutie" && Math.random() < 0.3) {
           this.pickups.push({ x: best.x, y: best.y, type: "ammo", taken: false, phase: Math.random() * 5 });
         }
@@ -587,6 +597,51 @@ export class Game {
       }
     }
     this.alertNearby(this.px, this.py, this.weapon === 1 ? 12 : 9);
+  }
+
+  /** sanduichada de mortadela — curta distância, sem munição */
+  private melee() {
+    this.sfx.play("thwack");
+    this.swingT = 1;
+    this.recoil = 1;
+    this.shake = Math.max(this.shake, 0.14);
+    const ang = this.dir;
+    const wallDist = this.rayDist(this.px, this.py, Math.cos(ang), Math.sin(ang), 2);
+    let best: Enemy | null = null;
+    let bestDist = 1e9;
+    for (const e of this.enemies) {
+      if (e.state === "dead") continue;
+      const dx = e.x - this.px;
+      const dy = e.y - this.py;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 1.55 || dist > wallDist + 0.25) continue;
+      const diff = Math.abs(normAngle(Math.atan2(dy, dx) - ang));
+      if (diff < Math.atan2(0.62, Math.max(0.3, dist)) && dist < bestDist) {
+        best = e;
+        bestDist = dist;
+      }
+    }
+    if (best) {
+      best.hp -= 35;
+      best.hitFlash = 0.18;
+      this.spawnBlood(best.x, best.y, 8, this.gooColors(best.type));
+      this.alertNearby(this.px, this.py, 7);
+      if (best.hp <= 0) {
+        best.state = "dead";
+        best.stateT = 0;
+        this.kills++;
+        this.score +=
+          best.type === "officer" ? 400 : best.type === "cutie" ? 50 : best.type === "torcedor" ? 250 : 100;
+        this.spawnBlood(best.x, best.y, 16, this.gooColors(best.type));
+        this.sfx.play(
+          best.type === "cutie" ? "cuteDeath" : best.type === "torcedor" ? "sadTrombone" : "death"
+        );
+      } else if (best.state !== "attack") {
+        best.state = "pain";
+        best.stateT = 0;
+        this.sfx.play(best.type === "cutie" ? "cuteSqueak" : "pain");
+      }
+    }
   }
 
   private damagePlayer(d: number) {
@@ -673,12 +728,13 @@ export class Game {
       const semi = this.weapon === 0;
       if (!semi || !this.firePrev) {
         this.shoot();
-        this.fireCd = this.weapon === 1 ? 0.11 : 0.34;
+        this.fireCd = this.weapon === 1 ? 0.11 : this.weapon === 2 ? 0.42 : 0.34;
       }
     }
     this.firePrev = firing;
     this.muzzleT = Math.max(0, this.muzzleT - dt);
     this.recoil = Math.max(0, this.recoil - dt * 7);
+    this.swingT = Math.max(0, this.swingT - dt * 5);
     this.dmgFlash = Math.max(0, this.dmgFlash - dt * 2.4);
     this.goldFlash = Math.max(0, this.goldFlash - dt * 3);
     this.shake = Math.max(0, this.shake - dt * 1.6);
@@ -702,7 +758,9 @@ export class Game {
           if ((dist < 10 && los) || dist < 2.2) {
             e.state = "alert";
             e.stateT = 0;
-            this.sfx.play(e.type === "cutie" ? "cuteSqueak" : "alert");
+            this.sfx.play(
+              e.type === "cutie" ? "cuteSqueak" : e.type === "torcedor" ? "whistle" : "alert"
+            );
           }
           break;
         case "alert":
@@ -734,7 +792,9 @@ export class Game {
                     ? 9 + Math.random() * 10
                     : e.type === "cutie"
                       ? 3 + Math.random() * 5
-                      : 6 + Math.random() * 8;
+                      : e.type === "torcedor"
+                        ? 7 + Math.random() * 5
+                        : 6 + Math.random() * 8;
                 this.damagePlayer(Math.round(dmg));
               }
             }
@@ -966,23 +1026,24 @@ export class Game {
       let flash = e.hitFlash;
       const isOfficer = e.type === "officer";
       const isCutie = e.type === "cutie";
+      const isTorce = e.type === "torcedor";
       if (e.state === "dead" && e.stateT >= 0.3) {
-        img = isCutie ? this.spr.cuteGoo : isOfficer ? this.spr.corpseOfficer : this.spr.corpse;
+        img = isCutie ? this.spr.cuteGoo : isTorce ? this.spr.torcedorGoo : isOfficer ? this.spr.corpseOfficer : this.spr.corpse;
         hScale = isCutie ? 0.1 : 0.16;
       } else if (e.state === "dead") {
         // breve espasmo de queda antes de virar corpo/gosma
-        img = isCutie ? this.spr.cutePain : isOfficer ? this.spr.officerPain : this.spr.guardPain;
+        img = isCutie ? this.spr.cutePain : isTorce ? this.spr.torcedorPain : isOfficer ? this.spr.officerPain : this.spr.guardPain;
         flash = Math.max(flash, 0.28 * (1 - e.stateT / 0.3));
       } else if (e.state === "attack") {
-        img = isCutie ? this.spr.cuteAttack : isOfficer ? this.spr.officerAttack : this.spr.guardAttack;
+        img = isCutie ? this.spr.cuteAttack : isTorce ? this.spr.torcedorAttack : isOfficer ? this.spr.officerAttack : this.spr.guardAttack;
       } else if (e.state === "pain") {
-        img = isCutie ? this.spr.cutePain : isOfficer ? this.spr.officerPain : this.spr.guardPain;
+        img = isCutie ? this.spr.cutePain : isTorce ? this.spr.torcedorPain : isOfficer ? this.spr.officerPain : this.spr.guardPain;
       } else if (e.state === "chase" || e.state === "alert") {
-        const frameA = isCutie ? this.spr.cuteWalkA : isOfficer ? this.spr.officerWalkA : this.spr.guardWalkA;
-        const frameB = isCutie ? this.spr.cuteWalkB : isOfficer ? this.spr.officerWalkB : this.spr.guardWalkB;
+        const frameA = isCutie ? this.spr.cuteWalkA : isTorce ? this.spr.torcedorWalkA : isOfficer ? this.spr.officerWalkA : this.spr.guardWalkA;
+        const frameB = isCutie ? this.spr.cuteWalkB : isTorce ? this.spr.torcedorWalkB : isOfficer ? this.spr.officerWalkB : this.spr.guardWalkB;
         img = Math.floor(e.walkT) % 2 === 0 ? frameA : frameB;
       } else {
-        img = isCutie ? this.spr.cuteWalkA : isOfficer ? this.spr.officerWalkA : this.spr.guardWalkA;
+        img = isCutie ? this.spr.cuteWalkA : isTorce ? this.spr.torcedorWalkA : isOfficer ? this.spr.officerWalkA : this.spr.guardWalkA;
       }
       drawables.push({ x: e.x, y: e.y, img, hScale, flash, liftPx: 0 });
     }
@@ -1228,6 +1289,21 @@ export class Game {
   private drawWeapon(g: CanvasRenderingContext2D, horizon: number) {
     const W = VIEW_W;
     const H = VIEW_H;
+    if (this.weapon === 2) {
+      // sanduíche de mortadela — golpe em arco
+      const img = this.spr.mortadela;
+      const scale = 4;
+      const wpx = img.width * scale;
+      const hpx = img.height * scale;
+      const sw = this.swingT;
+      const sway = this.moving ? Math.sin(this.walkT) * 5 : 0;
+      g.save();
+      g.translate(W / 2 + 30 + sway - 78 * sw, H + 8);
+      g.rotate(0.14 - 0.95 * sw);
+      g.drawImage(img, -wpx / 2, -hpx, wpx, hpx);
+      g.restore();
+      return;
+    }
     const img = this.weapon === 1 ? this.spr.mg : this.spr.pistol;
     const scale = 3;
     const wpx = img.width * scale;
@@ -1255,6 +1331,7 @@ export class Game {
     const colors: Record<number, string> = {
       1: "#8a4030", 2: "#78808a", 3: "#2e63b8", 4: "#c04aa8",
       5: "#f2b21c", 6: "#c9a227", 7: "#009739", 8: "#e07b1f",
+      13: "#1f5aa8", 14: "#565b63",
     };
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
@@ -1274,7 +1351,8 @@ export class Game {
     }
     for (const e of this.enemies) {
       if (e.state === "dead" || e.state === "idle") continue;
-      g.fillStyle = e.type === "officer" ? "#8ecbff" : e.type === "cutie" ? "#ff8fab" : "#ff7b3d";
+      g.fillStyle =
+        e.type === "officer" ? "#8ecbff" : e.type === "cutie" ? "#ff8fab" : e.type === "torcedor" ? "#e8e8e8" : "#ff7b3d";
       g.fillRect(Math.round(e.x * S) - 1, Math.round(e.y * S) - 1, 3, 3);
     }
     // jogador
@@ -1342,9 +1420,14 @@ export class Game {
     g.fillStyle = "#a8862e";
     g.fillRect(11, 10, 4, 1);
     g.fillRect(18, 10, 4, 1);
+    // bigode
+    g.fillStyle = "#241608";
+    g.fillRect(12, 18, 9, 2);
+    g.fillRect(11, 19, 2, 2);
+    g.fillRect(20, 19, 2, 2);
     // boca
     g.fillStyle = "#5d3b26";
-    if (this.hp <= 35 || hurt) g.fillRect(13, 20, 7, 3);
+    if (this.hp <= 35 || hurt) g.fillRect(13, 21, 7, 2);
     else g.fillRect(13, 21, 6, 1);
     // gosma alien grudada conforme a vida cai
     const goo = Math.floor(((100 - this.hp) / 100) * 22);

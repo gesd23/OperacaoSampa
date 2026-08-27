@@ -18,7 +18,13 @@ export type SfxName =
   | "empty"
   | "win"
   | "gameover"
-  | "levelstart";
+  | "levelstart"
+  | "whistle"
+  | "sadTrombone"
+  | "thwack"
+  | "cuteShoot"
+  | "cuteSqueak"
+  | "cuteDeath";
 
 export class Sfx {
   private ctx: AudioContext | null = null;
@@ -123,6 +129,21 @@ export class Sfx {
       case "cuteDeath": // muxoxo triste
         this.tone("sine", 1100, 300, 0.3, 0.22);
         this.tone("sine", 800, 250, 0.26, 0.18, 0.1);
+        break;
+      case "whistle": // apito de juiz
+        this.tone("square", 2350, 2350, 0.09, 0.16);
+        this.tone("square", 2500, 2480, 0.16, 0.16, 0.11);
+        break;
+      case "sadTrombone": { // "womp womp" do corintiano
+        const seq = [233, 220, 208, 196];
+        seq.forEach((n, i) =>
+          this.tone("sawtooth", n, n * 0.94, i === 3 ? 0.5 : 0.2, 0.22, i * 0.19)
+        );
+        break;
+      }
+      case "thwack": // porrada de mortadela
+        this.noise(0.09, 0.6, 420, 0.9);
+        this.tone("sine", 190, 70, 0.12, 0.4);
         break;
       case "pickup":
         this.tone("square", 660, 660, 0.06, 0.25);

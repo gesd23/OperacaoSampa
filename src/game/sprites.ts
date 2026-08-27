@@ -361,6 +361,140 @@ const CUTE_GOO = [
   "..PPPPPPPPPP..",
 ];
 
+// ------------------------------------------------ alien corintiano (disfarce)
+const TORCEDOR_PAL = {
+  H: "#9aa3ad", // pele cinza
+  h: "#c3cad3", // brilho
+  d: "#6b7480", // sombra
+  E: "#0b0d10", // olhões pretos
+  W: "#d8e6f2", // brilho do olho
+  J: "#f2f2f2", // camisa branca
+  P: "#15161a", // listras/shorts pretos
+  G: "#2c8a3e", // arma de raio
+  p: "#7fe08a", // brilho da arma
+  L: "#6b7480", // pernas
+};
+
+const TORCEDOR_WALK_A = [
+  "....HHHHHH....",
+  "...HHHHHHHH...",
+  "..HHHHHHHHHH..",
+  "..HEEHHHHEEH..",
+  "..HWEHHHHWEH..",
+  "..HHHHddHHHH..",
+  "...HHHHHHHH...",
+  "....HHHHHH....",
+  "...JJJJJJJJ...",
+  "..PJPJPJPJPJ..",
+  ".dJPJPJPJPJPd.",
+  ".dPJPJPJPJPJd.",
+  "..JPJPJPJPJP..",
+  "..PJPJPJPJPJ..",
+  "..PPPPPPPPPP..",
+  "...HH....HH...",
+  "...HH....HH...",
+  "..LL......LL..",
+];
+
+const TORCEDOR_WALK_B = [
+  "....HHHHHH....",
+  "...HHHHHHHH...",
+  "..HHHHHHHHHH..",
+  "..HEEHHHHEEH..",
+  "..HWEHHHHWEH..",
+  "..HHHHddHHHH..",
+  "...HHHHHHHH...",
+  "....HHHHHH....",
+  "...JJJJJJJJ...",
+  "..JPJPJPJPJP..",
+  ".dPJPJPJPJPJd.",
+  ".dJPJPJPJPJPd.",
+  "..PJPJPJPJPJ..",
+  "..JPJPJPJPJP..",
+  "..PPPPPPPPPP..",
+  "..HH......HH..",
+  ".HH........HH.",
+  ".LL........LL.",
+];
+
+const TORCEDOR_ATTACK = [
+  "....HHHHHH....",
+  "...HHHHHHHH...",
+  "..HHHHHHHHHH..",
+  "..HEEHHHHEEH..",
+  "..HWEHHHHWEH..",
+  "..HHHHddHHHH..",
+  "...HHHHHHHH...",
+  "....HHHHHH....",
+  "...JJJJJJJGG..",
+  "..PJPJPJPJGGp.",
+  ".dJPJPJPJPJGp.",
+  ".dPJPJPJPJPJ..",
+  "..JPJPJPJPJP..",
+  "..PJPJPJPJPJ..",
+  "..PPPPPPPPPP..",
+  "...HH....HH...",
+  "...HH....HH...",
+  "..LL......LL..",
+];
+
+const TORCEDOR_PAIN = [
+  "....HHHHHH....",
+  "...HHHHHHHH...",
+  "..HHHHHHHHHH..",
+  "..HEEHHHHEEH..",
+  "..HWEHHHHWEH..",
+  "..HHHddddHHH..",
+  "...HHHHHHHH...",
+  ".d..HHHHHH..d.",
+  ".dJ.JJJJJJ.Jd.",
+  "..PJPJPJPJPJ..",
+  "..JPJPJPJPJP..",
+  "..PJPJPJPJPJ..",
+  "..JPJPJPJPJP..",
+  "..PJPJPJPJPJ..",
+  "..PPPPPPPPPP..",
+  "...HH....HH...",
+  "...HH....HH...",
+  "..LL......LL..",
+];
+
+const TORCEDOR_GOO = [
+  "....gggg....",
+  "..gggggggg..",
+  ".gggEggWggg.",
+  ".GgggggggggG",
+  "..gg..gg..g.",
+];
+const TORCEDOR_GOO_PAL = { g: "#9aa3ad", G: "#6b7480", E: "#0b0d10", W: "#c3cad3" };
+
+// ------------------------------------------------ sanduíche de mortadela (arma)
+const MORTADELA_PAL = {
+  B: "#e8a24c", // pão
+  b: "#c47f32", // sombra do pão
+  M: "#f2a8b8", // mortadela
+  m: "#d97f96", // mortadela escura
+  F: "#ffffff", // gordura
+  V: "#6fe07a", // alface
+  T: "#e8543f", // tomate
+  k: "#a5673f", // mão
+};
+const MORTADELA_ROWS = [
+  "...BBBBBBBBBBBBBBBB...",
+  "..BbBBBBBBBBBBBBBBbB..",
+  ".BBbBBBBBBBBBBBBBBbBB.",
+  "VVVVVVVVVVVVVVVVVVVVVV",
+  "MMMMMMMMMMMMMMMMMMMMMM",
+  "MmFFmMMMMmFFmMMMMmFFmM",
+  "MMMMMMMMMMMMMMMMMMMMMM",
+  "TTTTTTTTTTTTTTTTTTTTTT",
+  "VVVVVVVVVVVVVVVVVVVVVV",
+  ".BBBBBBBBBBBBBBBBBBBB.",
+  "..bbbbbbbbbbbbbbbbbb..",
+  "....kkkkkkkkkkkkkk....",
+  "...kkkkkkkkkkkkkkkk...",
+];
+
 // ------------------------------------------------ guaraná (vida)
 const GUARANA_PAL = {
   k: "#f2b21c", // tampa
@@ -532,6 +666,12 @@ export interface SpriteSet {
   cuteAttack: HTMLCanvasElement;
   cutePain: HTMLCanvasElement;
   cuteGoo: HTMLCanvasElement;
+  torcedorWalkA: HTMLCanvasElement;
+  torcedorWalkB: HTMLCanvasElement;
+  torcedorAttack: HTMLCanvasElement;
+  torcedorPain: HTMLCanvasElement;
+  torcedorGoo: HTMLCanvasElement;
+  mortadela: HTMLCanvasElement;
   medkit: HTMLCanvasElement;
   ammo: HTMLCanvasElement;
   treasure: HTMLCanvasElement;
@@ -561,6 +701,12 @@ export function buildSprites(): SpriteSet {
     cuteAttack: drawPixels(CUTE_ATTACK, CUTE_PAL),
     cutePain: drawPixels(CUTE_PAIN, CUTE_PAL),
     cuteGoo: drawPixels(CUTE_GOO, CUTE_PAL),
+    torcedorWalkA: drawPixels(TORCEDOR_WALK_A, TORCEDOR_PAL),
+    torcedorWalkB: drawPixels(TORCEDOR_WALK_B, TORCEDOR_PAL),
+    torcedorAttack: drawPixels(TORCEDOR_ATTACK, TORCEDOR_PAL),
+    torcedorPain: drawPixels(TORCEDOR_PAIN, TORCEDOR_PAL),
+    torcedorGoo: drawPixels(TORCEDOR_GOO, TORCEDOR_GOO_PAL),
+    mortadela: drawPixels(MORTADELA_ROWS, MORTADELA_PAL),
     medkit: drawPixels(GUARANA_ROWS, GUARANA_PAL),
     ammo: drawPixels(AMMO_ROWS, AMMO_PAL),
     treasure: drawPixels(GEM_ROWS, GEM_PAL),

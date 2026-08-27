@@ -1,7 +1,7 @@
 // Mapas dos andares — Operação Sampa. Legenda:
 // '#' tijolo paulista | 'S' concreto (Copan) | 'B' azulejo do metrô | 'W' muro de grafite
 // 'F' parede c/ bandeira | 'D' porta | 'E' elevador de saída | 'x' gatilho de saída
-// 'P' agente | 'G' rastejador alien | 'O' comandante alien | 'C' alien fofinho
+// 'P' agente | 'G' rastejador alien | 'O' comandante alien | 'C' alien fofinho | 'K' alien corintiano
 // 'h' guaraná | 'a' caixa de munição | 't' esmeralda | 'T' coroa imperial
 
 export interface LevelDef {
@@ -25,11 +25,11 @@ const MAP_1: LevelDef = {
     "#..#..D.#.#t..#.#.#a.#.#",
     "#..#..#.#.#...#.#.#..#.#",
     "#..####.#.##D##.#.##.#.#",
-    "#.......#.....#.#....#.#",
+    "#..K....#.....#.#....#.#",
     "#..####.###.#.#.####.#.#",
     "#..#..#.#O#.#.#....#.#.#",
     "#..#a.#.#.#.#.###..#.#.#",
-    "#..##.#.#.#.#...#..#.#.#",
+    "#..##.#.#.#.#K..#..#.#.#",
     "#..#..#.#.#.###.#..#.#.#",
     "#..#.##.#.#...D.#..#.#.#",
     "#..#..C.#.###.#.#..#.#.#",
@@ -51,7 +51,7 @@ const MAP_2: LevelDef = {
     "#...#..B.#..B..##.##...#",
     "#...##.#.#h.B..#...B...#",
     "#...G..#.#..B..##D##...#",
-    "#......#.####..B....B..#",
+    "#.K....#.####..B....B..#",
     "#..###.#.....B.B.##.B..#",
     "#..#O..#.#####.B.#..B..#",
     "#..#..D#.#t..#.B.#a.B..#",
@@ -66,7 +66,7 @@ const MAP_2: LevelDef = {
     "#..#.##..#..C#...#.#.#.#",
     "#..#...###.G.#.###.SS..#",
     "#..T........##....SEx..#",
-    "#...G..............SS..#",
+    "#...G......K.......SS..#",
     "#..........C...........#",
     "########################",
   ],
@@ -81,7 +81,7 @@ export type PickupType = "health" | "ammo" | "treasure" | "crown";
 export interface EnemySpawn {
   x: number;
   y: number;
-  type: "guard" | "officer" | "cutie";
+  type: "guard" | "officer" | "cutie" | "torcedor";
 }
 
 export interface PickupSpawn {
@@ -143,6 +143,9 @@ export function parseLevel(def: LevelDef): ParsedLevel {
           break;
         case "C":
           enemies.push({ x: x + 0.5, y: y + 0.5, type: "cutie" });
+          break;
+        case "K":
+          enemies.push({ x: x + 0.5, y: y + 0.5, type: "torcedor" });
           break;
         case "h":
           pickups.push({ x: x + 0.5, y: y + 0.5, type: "health" });
