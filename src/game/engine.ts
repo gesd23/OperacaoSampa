@@ -3,6 +3,7 @@
 
 import { buildTextures, TEX } from "./textures";
 import { buildSprites, type SpriteSet } from "./sprites";
+import { loadWeaponImages } from "./weapons";
 import { Sfx } from "./audio";
 import { LEVELS, parseLevel, type ParsedLevel, type PickupType } from "./levels";
 
@@ -145,6 +146,8 @@ export class Game {
   private ammo = 40;
   private score = 0;
   private weapon = 0;
+  private weaponImgs: Array<HTMLCanvasElement | null> = [null, null, null];
+  private switchT = 1;
   private kills = 0;
   private totalKills = 0;
   private treasures = 0;
@@ -207,6 +210,9 @@ export class Game {
     this.buf32 = new Uint32Array(this.frameImg.data.buffer);
     this.vignette = this.makeVignette();
     this.spr = buildSprites();
+    loadWeaponImages((imgs) => {
+      if (!this.destroyed) this.weaponImgs = imgs;
+    });
     this.loadLevel(0);
     this.bindInput();
     this.last = performance.now();
@@ -366,9 +372,14 @@ export class Game {
         this.togglePause();
       if (c === "Escape" && this.state === "playing") this.setState("paused");
       if (c === "KeyM") this.minimap = !this.minimap;
-      if (c === "Digit1") this.weapon = 0;
-      if (c === "Digit2") this.weapon = 1;
-      if (c === "Digit3") this.weapon = 2;
+      if (c === "Digit1" || c === "Digit2" || c === "Digit3") {
+        const w = c === "Digit1" ? 0 : c === "Digit2" ? 1 : 2;
+        if (this.weapon !== w && this.state === "playing") {
+          this.weapon = w;
+          this.switchT = 0;
+          this.sfx.play("swap");
+        }
+      }
       if (c === "KeyE") this.tryOpenDoor();
     };
     const ku = (e: KeyboardEvent) => this.keys.delete(e.code);
@@ -525,7 +536,7 @@ export class Game {
       return;
     }
     if (this.weapon === 1) {
-      if (this.ammo <= 0) { this.sfx.play("empty"); this.weapon = 0; return; }
+      if (this.ammo <= 0) { this.sfx.play("empty"); this.weapon = 0; this.switchT = 0; return; }
       this.ammo--;
       this.sfx.play("mg");
     } else {
@@ -734,6 +745,7 @@ export class Game {
     this.firePrev = firing;
     this.muzzleT = Math.max(0, this.muzzleT - dt);
     this.recoil = Math.max(0, this.recoil - dt * 7);
+    this.switchT = Math.min(1, this.switchT + dt * 5.5);
     this.swingT = Math.max(0, this.swingT - dt * 5);
     this.dmgFlash = Math.max(0, this.dmgFlash - dt * 2.4);
     this.goldFlash = Math.max(0, this.goldFlash - dt * 3);
@@ -1233,6 +1245,8 @@ export class Game {
     else if (cell === 2 && (cx * 3 + cy * 11) % 5 === 0) id = 10;
     else if (cell === 1 && (cx * 5 + cy * 7) % 9 === 0) id = 11; // VOTE NO PITTA (tijolo)
     else if (cell === 2 && (cx * 5 + cy * 7) % 11 === 0) id = 12; // VOTE NO PITTA (concreto)
+    else if (cell === 1 && (cx * 3 + cy * 17) % 13 === 0) id = 13; // placa AV PAULISTA
+    else if (cell === 2 && (cx * 3 + cy * 17) % 17 === 0) id = 14; // mural do Minhocão
     const frames = this.walls.get(id) ?? this.walls.get(1)!;
     return frames[0];
   }
@@ -1289,29 +1303,37 @@ export class Game {
   private drawWeapon(g: CanvasRenderingContext2D, horizon: number) {
     const W = VIEW_W;
     const H = VIEW_H;
-    if (this.weapon === 2) {
+    const wIdx = this.weapon;
+    const isMelee = wIdx === 2;
+    const loaded = this.weaponImgs[wIdx];
+    const img =
+      loaded ??
+      (wIdx === 1 ? this.spr.mg : isMelee ? this.spr.mortadela : this.spr.pistol);
+
+    // animação de troca: a arma sobe da borda inferior
+    const switchEase = 1 - Math.pow(1 - this.switchT, 3);
+    const lift = (1 - switchEase) * 80;
+    const bob = this.moving ? Math.sin(this.walkT) * 4 : 0;
+    const dip = this.moving ? Math.abs(Math.cos(this.walkT)) * 2.5 : 0;
+    const sway = this.moving ? Math.sin(this.walkT) * 5 : 0;
+    const baseW = wIdx === 1 ? 150 : wIdx === 0 ? 118 : 132;
+    const scale = loaded ? baseW / img.width : isMelee ? 4 : 3;
+    const wpx = img.width * scale;
+    const hpx = img.height * scale;
+
+    if (isMelee) {
       // sanduíche de mortadela — golpe em arco
-      const img = this.spr.mortadela;
-      const scale = 4;
-      const wpx = img.width * scale;
-      const hpx = img.height * scale;
       const sw = this.swingT;
-      const sway = this.moving ? Math.sin(this.walkT) * 5 : 0;
       g.save();
-      g.translate(W / 2 + 30 + sway - 78 * sw, H + 8);
+      g.translate(W / 2 + 34 + sway - 80 * sw, H + 10 - lift + bob * 0.4);
       g.rotate(0.14 - 0.95 * sw);
       g.drawImage(img, -wpx / 2, -hpx, wpx, hpx);
       g.restore();
       return;
     }
-    const img = this.weapon === 1 ? this.spr.mg : this.spr.pistol;
-    const scale = 3;
-    const wpx = img.width * scale;
-    const hpx = img.height * scale;
-    const sway = this.moving ? Math.sin(this.walkT) * 5 : 0;
-    const dip = this.moving ? Math.abs(Math.cos(this.walkT)) * 3 : 0;
+
     const x = W / 2 - wpx / 2 + sway;
-    const y = H - hpx + 8 + this.recoil * 10 + dip;
+    const y = H - hpx + 10 + this.recoil * 9 + dip + lift;
     g.drawImage(img, x, y, wpx, hpx);
     if (this.muzzleT > 0) {
       const m = this.spr.muzzle;

@@ -22,9 +22,7 @@ export type SfxName =
   | "whistle"
   | "sadTrombone"
   | "thwack"
-  | "cuteShoot"
-  | "cuteSqueak"
-  | "cuteDeath";
+  | "swap";
 
 export class Sfx {
   private ctx: AudioContext | null = null;
@@ -144,6 +142,10 @@ export class Sfx {
       case "thwack": // porrada de mortadela
         this.noise(0.09, 0.6, 420, 0.9);
         this.tone("sine", 190, 70, 0.12, 0.4);
+        break;
+      case "swap": // troca de arma
+        this.tone("square", 900, 480, 0.06, 0.16);
+        this.noise(0.05, 0.18, 2200, 0.5, 0.05);
         break;
       case "pickup":
         this.tone("square", 660, 660, 0.06, 0.25);
