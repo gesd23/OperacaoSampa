@@ -284,7 +284,22 @@ const MG_ROWS = [
   ".......kkkkkkkkkkkk.......",
 ];
 
+/** brilho radial aditivo (tochas, tesouros) */
+function glowSprite(inner: string, mid: string): HTMLCanvasElement {
+  const c = makeCanvas(64, 64);
+  const g = c.getContext("2d")!;
+  const grad = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grad.addColorStop(0, inner);
+  grad.addColorStop(0.5, mid);
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  return c;
+}
+
 export interface SpriteSet {
+  glowWarm: HTMLCanvasElement;
+  glowGold: HTMLCanvasElement;
   guardWalkA: HTMLCanvasElement;
   guardWalkB: HTMLCanvasElement;
   guardAttack: HTMLCanvasElement;
@@ -306,6 +321,8 @@ export interface SpriteSet {
 
 export function buildSprites(): SpriteSet {
   return {
+    glowWarm: glowSprite("rgba(255,176,64,0.6)", "rgba(255,140,40,0.18)"),
+    glowGold: glowSprite("rgba(255,224,120,0.55)", "rgba(255,200,80,0.15)"),
     guardWalkA: drawPixels(GUARD_ROWS_WALK_A, GUARD_PAL),
     guardWalkB: drawPixels(GUARD_ROWS_WALK_B, GUARD_PAL),
     guardAttack: drawPixels(GUARD_ROWS_ATTACK, GUARD_PAL),

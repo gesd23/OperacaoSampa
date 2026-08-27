@@ -1,4 +1,5 @@
 // Texturas de parede 64x64 geradas proceduralmente (estilo Wolfenstein 3D)
+// + texturas de chão/teto em buffers Uint32 para floorcasting
 
 export const TEX = 64;
 
@@ -78,7 +79,6 @@ function stoneTexture(): HTMLCanvasElement {
       g.fillRect(col * bw + off + 1, row * bh + bh - 3, bw - 2, 2);
     }
   }
-  // rachaduras
   g.strokeStyle = "rgba(20,22,25,0.65)";
   for (let i = 0; i < 5; i++) {
     g.beginPath();
@@ -109,7 +109,6 @@ function blueTexture(): HTMLCanvasElement {
     g.fillRect(p * 16 + 1, 4, 14, 3);
     g.fillStyle = shade("#3c4f96", v * 0.6);
     g.fillRect(p * 16 + 1, 56, 14, 4);
-    // rebites
     g.fillStyle = shade("#3c4f96", v * 1.55);
     g.fillRect(p * 16 + 2, 8, 2, 2);
     g.fillRect(p * 16 + 12, 8, 2, 2);
@@ -136,7 +135,6 @@ function woodTexture(): HTMLCanvasElement {
     g.fillRect(p * 8 + 1, 0, 6, TEX);
     g.fillStyle = shade("#6f4a22", v * 1.25);
     g.fillRect(p * 8 + 1, 0, 1, TEX);
-    // veios
     g.strokeStyle = shade("#6f4a22", v * 0.7);
     for (let s = 0; s < 3; s++) {
       const x = p * 8 + 2 + Math.floor(rand() * 4);
@@ -165,21 +163,18 @@ function doorTexture(): HTMLCanvasElement {
     g.fillStyle = shade("#565e6b", 1.4);
     g.fillRect(p * 8 + 1, 0, 1, TEX);
   }
-  // placa central com emblema
   g.fillStyle = "#2b2f37";
   g.fillRect(16, 18, 32, 26);
   g.strokeStyle = "#f2b21c";
   g.lineWidth = 2;
   g.strokeRect(17, 19, 30, 24);
   g.fillStyle = "#f2b21c";
-  // losango/emblema
   g.beginPath();
   g.moveTo(32, 22); g.lineTo(42, 31); g.lineTo(32, 40); g.lineTo(22, 31);
   g.closePath();
   g.fill();
   g.fillStyle = "#2b2f37";
   g.fillRect(30, 29, 4, 4);
-  // faixa de perigo
   for (let x = -8; x < TEX; x += 12) {
     g.fillStyle = "#f2b21c";
     g.beginPath();
@@ -223,7 +218,6 @@ function exitTexture(): HTMLCanvasElement {
   const rand = rng(606);
   g.fillStyle = shade("#8a731d", 0.5);
   g.fillRect(0, 0, TEX, TEX);
-  // portas douradas
   g.fillStyle = shade("#c9a227", 1);
   g.fillRect(2, 6, 29, 54);
   g.fillStyle = shade("#c9a227", 0.82);
@@ -233,7 +227,6 @@ function exitTexture(): HTMLCanvasElement {
   g.fillRect(33, 6, 29, 3);
   g.fillStyle = "#171307";
   g.fillRect(31, 6, 2, 54);
-  // faixas pretas
   g.fillStyle = "#171307";
   g.fillRect(0, 0, TEX, 5);
   g.fillRect(0, 59, TEX, 5);
@@ -272,14 +265,172 @@ function bannerTexture(): HTMLCanvasElement {
   return c;
 }
 
-export function buildTextures(): Map<number, HTMLCanvasElement> {
-  const m = new Map<number, HTMLCanvasElement>();
-  m.set(1, brickTexture());
-  m.set(2, stoneTexture());
-  m.set(3, blueTexture());
-  m.set(4, woodTexture());
-  m.set(5, doorTexture());
-  m.set(6, exitTexture());
-  m.set(7, bannerTexture());
-  return m;
+/** 8 — tocha animada na parede de tijolos (3 quadros) */
+function torchFrames(): HTMLCanvasElement[] {
+  const flames = [
+    { h: 12, w: 7, core: 5, dx: 0 },
+    { h: 15, w: 8, core: 6, dx: 1 },
+    { h: 10, w: 6, core: 4, dx: -1 },
+  ];
+  const frames: HTMLCanvasElement[] = [];
+  for (let i = 0; i < flames.length; i++) {
+    const f = flames[i];
+    const c = brickTexture();
+    const g = c.getContext("2d")!;
+    const cx = 32 + f.dx;
+    const baseY = 30;
+    // halo de luz na parede
+    const glow = g.createRadialGradient(cx, baseY - 8, 2, cx, baseY - 8, 27);
+    glow.addColorStop(0, "rgba(255,160,50,0.5)");
+    glow.addColorStop(1, "rgba(255,160,50,0)");
+    g.fillStyle = glow;
+    g.fillRect(0, 0, TEX, TEX);
+    // suporte da tocha
+    g.fillStyle = "#2a2118";
+    g.fillRect(30, 30, 5, 12);
+    g.fillStyle = "#4d3a24";
+    g.fillRect(29, 28, 7, 3);
+    g.fillRect(30, 40, 5, 3);
+    // chama em camadas
+    g.fillStyle = "#e85d04";
+    g.beginPath();
+    g.ellipse(cx, baseY - f.h / 2 - 1, f.w / 2 + 2, f.h / 2 + 3, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#ffb428";
+    g.beginPath();
+    g.ellipse(cx, baseY - f.h / 2, f.w / 2, f.h / 2 + 1, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#ffe98a";
+    g.beginPath();
+    g.ellipse(cx, baseY - f.h / 3, f.core / 2, f.core, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#fff8dc";
+    g.fillRect(cx - 1, baseY - f.core - 2, 2, Math.max(2, f.core - 2));
+    // fagulhas
+    g.fillStyle = "#ffcf5e";
+    g.fillRect(cx + 4 + i, baseY - f.h - 4, 1, 1);
+    g.fillRect(cx - 5, baseY - f.h - 1 - i, 1, 1);
+    frames.push(c);
+  }
+  return frames;
+}
+
+/** 9 — tijolos manchados de sangue */
+function bloodBrickTexture(): HTMLCanvasElement {
+  const c = brickTexture();
+  const g = c.getContext("2d")!;
+  const rand = rng(909);
+  g.fillStyle = "rgba(90,8,8,0.85)";
+  for (let i = 0; i < 10; i++) {
+    g.beginPath();
+    g.ellipse(rand() * TEX, rand() * TEX, 2 + rand() * 5, 2 + rand() * 4, rand() * 3, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.fillStyle = "rgba(112,10,10,0.8)";
+  for (let i = 0; i < 6; i++) {
+    const x = Math.floor(rand() * TEX);
+    const y0 = Math.floor(rand() * 30);
+    g.fillRect(x, y0, 2, 8 + Math.floor(rand() * 22));
+  }
+  return c;
+}
+
+/** 10 — pedra com musgo */
+function mossStoneTexture(): HTMLCanvasElement {
+  const c = stoneTexture();
+  const g = c.getContext("2d")!;
+  const rand = rng(1010);
+  for (let i = 0; i < 13; i++) {
+    g.fillStyle = `rgba(${70 + Math.floor(rand() * 30)},${100 + Math.floor(rand() * 35)},55,${(0.22 + rand() * 0.25).toFixed(2)})`;
+    g.beginPath();
+    g.ellipse(rand() * TEX, rand() * TEX, 3 + rand() * 7, 2 + rand() * 5, rand() * 3, 0, Math.PI * 2);
+    g.fill();
+  }
+  return c;
+}
+
+/** chão — lajes escuras de pedra com sujeira */
+function floorTexture(): HTMLCanvasElement {
+  const c = makeCanvas(TEX, TEX);
+  const g = c.getContext("2d")!;
+  const rand = rng(707);
+  g.fillStyle = "#24211c";
+  g.fillRect(0, 0, TEX, TEX);
+  for (let py = 0; py < 2; py++) {
+    for (let px = 0; px < 2; px++) {
+      const v = 0.85 + rand() * 0.3;
+      g.fillStyle = shade("#4a453a", v);
+      g.fillRect(px * 32 + 1, py * 32 + 1, 30, 30);
+      g.fillStyle = shade("#4a453a", v * 1.18);
+      g.fillRect(px * 32 + 1, py * 32 + 1, 30, 2);
+      g.fillStyle = shade("#4a453a", v * 0.66);
+      g.fillRect(px * 32 + 1, py * 32 + 28, 30, 3);
+    }
+  }
+  for (let i = 0; i < 9; i++) {
+    g.fillStyle = `rgba(18,16,12,${(0.12 + rand() * 0.16).toFixed(2)})`;
+    const r = 4 + rand() * 9;
+    g.beginPath();
+    g.ellipse(8 + rand() * (TEX - 16), 8 + rand() * (TEX - 16), r, r * 0.7, rand() * 3, 0, Math.PI * 2);
+    g.fill();
+  }
+  speckle(g, rand, 380, 0.2, 0.05);
+  return c;
+}
+
+/** teto — lajes de pedra azuladas */
+function ceilTexture(): HTMLCanvasElement {
+  const c = makeCanvas(TEX, TEX);
+  const g = c.getContext("2d")!;
+  const rand = rng(808);
+  g.fillStyle = "#17191d";
+  g.fillRect(0, 0, TEX, TEX);
+  for (let py = 0; py < 2; py++) {
+    for (let px = 0; px < 2; px++) {
+      const v = 0.85 + rand() * 0.3;
+      g.fillStyle = shade("#33383f", v);
+      g.fillRect(px * 32 + 1, py * 32 + 1, 30, 30);
+      g.fillStyle = shade("#33383f", v * 0.6);
+      g.fillRect(px * 32 + 1, py * 32 + 28, 30, 3);
+    }
+  }
+  g.strokeStyle = "rgba(10,11,13,0.6)";
+  for (let i = 0; i < 4; i++) {
+    g.beginPath();
+    let x = rand() * TEX, y = rand() * TEX;
+    g.moveTo(x, y);
+    for (let s = 0; s < 4; s++) {
+      x += rand() * 14 - 7; y += rand() * 12 - 6;
+      g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  speckle(g, rand, 300, 0.22, 0.04);
+  return c;
+}
+
+function toU32(c: HTMLCanvasElement): Uint32Array {
+  const d = c.getContext("2d")!.getImageData(0, 0, TEX, TEX);
+  return new Uint32Array(d.data.buffer);
+}
+
+export interface TexSet {
+  walls: Map<number, HTMLCanvasElement[]>; // id -> quadros de animação
+  floor: Uint32Array;
+  ceil: Uint32Array;
+}
+
+export function buildTextures(): TexSet {
+  const walls = new Map<number, HTMLCanvasElement[]>();
+  walls.set(1, [brickTexture()]);
+  walls.set(2, [stoneTexture()]);
+  walls.set(3, [blueTexture()]);
+  walls.set(4, [woodTexture()]);
+  walls.set(5, [doorTexture()]);
+  walls.set(6, [exitTexture()]);
+  walls.set(7, [bannerTexture()]);
+  walls.set(8, torchFrames());
+  walls.set(9, [bloodBrickTexture()]);
+  walls.set(10, [mossStoneTexture()]);
+  return { walls, floor: toU32(floorTexture()), ceil: toU32(ceilTexture()) };
 }

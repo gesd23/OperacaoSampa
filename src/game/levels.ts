@@ -161,5 +161,42 @@ export function parseLevel(def: LevelDef): ParsedLevel {
       }
     }
   }
+  // tochas (parede tipo 8): posicionamento determinístico e espaçado
+  const torchSpots: Array<{ x: number; y: number }> = [];
+  const stx = Math.floor(playerStart.x);
+  const sty = Math.floor(playerStart.y);
+  const cand: Array<{ x: number; y: number; k: number }> = [];
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      if (grid[y * w + x] !== 1) continue;
+      const nearOpen =
+        grid[(y - 1) * w + x] === 0 ||
+        grid[(y + 1) * w + x] === 0 ||
+        grid[y * w + x - 1] === 0 ||
+        grid[y * w + x + 1] === 0;
+      if (nearOpen) cand.push({ x, y, k: (x * 928371 + y * 123457) % 9973 });
+    }
+  }
+  cand.sort((a, b) => a.k - b.k);
+  for (const c of cand) {
+    if (torchSpots.length >= 9) break;
+    if (Math.max(Math.abs(c.x - stx), Math.abs(c.y - sty)) < 3) continue;
+    if (
+      exitTile &&
+      Math.max(Math.abs(c.x - exitTile.x), Math.abs(c.y - exitTile.y)) < 3
+    )
+      continue;
+    let ok = true;
+    for (const t of torchSpots) {
+      if (Math.max(Math.abs(c.x - t.x), Math.abs(c.y - t.y)) < 3) {
+        ok = false;
+        break;
+      }
+    }
+    if (!ok) continue;
+    torchSpots.push({ x: c.x, y: c.y });
+    grid[c.y * w + c.x] = 8;
+  }
+
   return { w, h, grid, doorKeys, playerStart, enemies, pickups, exitTile };
 }

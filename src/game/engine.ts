@@ -110,7 +110,21 @@ export class Game {
   private miniCtx: CanvasRenderingContext2D;
   private faceCtx: CanvasRenderingContext2D;
   private cb: GameCallbacks;
-  private textures: Map<number, HTMLCanvasElement>;
+  private walls: Map<number, HTMLCanvasElement[]>;
+  private floorTex: Uint32Array;
+  private ceilTex: Uint32Array;
+  private frameCv: HTMLCanvasElement;
+  private frameCtx: CanvasRenderingContext2D;
+  private frameImg: ImageData;
+  private buf32: Uint32Array;
+  private vignette: HTMLCanvasElement;
+  private torches: Array<{ gx: number; gy: number; seed: number }> = [];
+  private rDirX = 1;
+  private rDirY = 0;
+  private rPlaneX = 0;
+  private rPlaneY = 0.66;
+  private rInvDet = 1;
+  private rHorizon = VIEW_H / 2;
   private spr: SpriteSet;
   private sfx = new Sfx();
 
@@ -180,7 +194,17 @@ export class Game {
     this.miniCtx = minimapCanvas.getContext("2d")!;
     this.faceCtx = faceCanvas.getContext("2d")!;
     this.cb = cb;
-    this.textures = buildTextures();
+    const tex = buildTextures();
+    this.walls = tex.walls;
+    this.floorTex = tex.floor;
+    this.ceilTex = tex.ceil;
+    this.frameCv = document.createElement("canvas");
+    this.frameCv.width = VIEW_W;
+    this.frameCv.height = VIEW_H;
+    this.frameCtx = this.frameCv.getContext("2d")!;
+    this.frameImg = new ImageData(VIEW_W, VIEW_H);
+    this.buf32 = new Uint32Array(this.frameImg.data.buffer);
+    this.vignette = this.makeVignette();
     this.spr = buildSprites();
     this.loadLevel(0);
     this.bindInput();
@@ -284,6 +308,23 @@ export class Game {
     this.dmgFlash = 0;
     this.goldFlash = 0;
     this.shake = 0;
+    // âncoras de brilho das tochas (à frente da parede, lado aberto)
+    this.torches = [];
+    const tw = this.parsed.w;
+    const th = this.parsed.h;
+    const tg = this.parsed.grid;
+    for (let y = 0; y < th; y++) {
+      for (let x = 0; x < tw; x++) {
+        if (tg[y * tw + x] !== 8) continue;
+        let ox = 0;
+        let oy = 0;
+        if (y > 0 && tg[(y - 1) * tw + x] === 0) oy = -1;
+        else if (y < th - 1 && tg[(y + 1) * tw + x] === 0) oy = 1;
+        else if (x > 0 && tg[y * tw + x - 1] === 0) ox = -1;
+        else if (x < tw - 1 && tg[y * tw + x + 1] === 0) ox = 1;
+        this.torches.push({ gx: x + 0.5 + ox * 0.33, gy: y + 0.5 + oy * 0.33, seed: x * 7 + y * 13 });
+      }
+    }
   }
 
   private makeStats(): LevelStats {
@@ -481,6 +522,21 @@ export class Game {
     this.recoil = 1;
     this.shake = Math.max(this.shake, 0.12);
 
+    // casulo ejetado para o lado
+    const rgtX = -Math.sin(this.dir);
+    const rgtY = Math.cos(this.dir);
+    this.particles.push({
+      x: this.px + Math.cos(this.dir) * 0.15 + rgtX * 0.22,
+      y: this.py + Math.sin(this.dir) * 0.15 + rgtY * 0.22,
+      z: 0.42,
+      vx: rgtX * (1.1 + Math.random() * 0.6) + Math.cos(this.dir) * 0.3,
+      vy: rgtY * (1.1 + Math.random() * 0.6) + Math.sin(this.dir) * 0.3,
+      vz: 1.5 + Math.random() * 0.7,
+      life: 0.8,
+      maxLife: 0.8,
+      color: "#e8c34a",
+    });
+
     const spread = this.weapon === 1 ? (Math.random() - 0.5) * 0.05 : 0;
     const ang = this.dir + spread;
     const rdx = Math.cos(ang);
@@ -623,7 +679,10 @@ export class Game {
 
     // ---- inimigos
     for (const e of this.enemies) {
-      if (e.state === "dead") continue;
+      if (e.state === "dead") {
+        e.stateT += dt;
+        continue;
+      }
       e.stateT += dt;
       e.fireCd -= dt;
       e.hitFlash = Math.max(0, e.hitFlash - dt);
@@ -774,22 +833,35 @@ export class Game {
       g.translate(Math.round((Math.random() - 0.5) * s), Math.round((Math.random() - 0.5) * s));
     }
 
-    // teto e chão
-    const cg = g.createLinearGradient(0, 0, 0, horizon);
-    cg.addColorStop(0, "#14161a");
-    cg.addColorStop(1, "#2e3238");
-    g.fillStyle = cg;
-    g.fillRect(0, 0, W, Math.ceil(horizon));
-    const fg = g.createLinearGradient(0, horizon, 0, H);
-    fg.addColorStop(0, "#33302a");
-    fg.addColorStop(1, "#5a5344");
-    g.fillStyle = fg;
-    g.fillRect(0, Math.floor(horizon), W, H - Math.floor(horizon));
-
     const dirX = Math.cos(this.dir);
     const dirY = Math.sin(this.dir);
     const planeX = -dirY * 0.66;
     const planeY = dirX * 0.66;
+
+    // teto e chão com textura (floorcasting por linha)
+    this.castFloorCeil(horizon, dirX, dirY, planeX, planeY);
+    this.frameCtx.putImageData(this.frameImg, 0, 0);
+    g.drawImage(this.frameCv, 0, 0);
+    // névoa de profundidade sobre chão e teto
+    const cf = g.createLinearGradient(0, 0, 0, horizon);
+    cf.addColorStop(0, "rgba(0,0,0,0.85)");
+    cf.addColorStop(1, "rgba(0,0,0,0.1)");
+    g.fillStyle = cf;
+    g.fillRect(0, 0, W, Math.ceil(horizon));
+    const ff = g.createLinearGradient(0, horizon, 0, H);
+    ff.addColorStop(0, "rgba(0,0,0,0.85)");
+    ff.addColorStop(1, "rgba(0,0,0,0.03)");
+    g.fillStyle = ff;
+    g.fillRect(0, Math.floor(horizon), W, H - Math.floor(horizon));
+
+    // câmera da frame atual (usada pelos billboards)
+    this.rDirX = dirX;
+    this.rDirY = dirY;
+    this.rPlaneX = planeX;
+    this.rPlaneY = planeY;
+    this.rInvDet = 1 / (planeX * dirY - dirX * planeY);
+    this.rHorizon = horizon;
+
     const { w, h, grid } = this.parsed;
 
     // ---- paredes (raycast por coluna)
@@ -867,7 +939,7 @@ export class Game {
       this.zbuf[x] = perp;
       const lineH = H / perp;
       const top = horizon - lineH / 2;
-      const tex = this.textures.get(cell) ?? this.textures.get(1)!;
+      const tex = this.wallTexOf(cell, mapX, mapY);
       g.drawImage(tex, Math.min(TEX - 1, Math.max(0, texX)), 0, 1, TEX, x, top, 1, lineH);
       const fog = Math.min(0.88, Math.max(0, (perp - 1.2) / 15) + (side === 1 ? 0.17 : 0));
       if (fog > 0.02) {
@@ -881,9 +953,14 @@ export class Game {
     for (const e of this.enemies) {
       let img: HTMLCanvasElement;
       let hScale = 0.74;
-      if (e.state === "dead") {
+      let flash = e.hitFlash;
+      if (e.state === "dead" && e.stateT >= 0.3) {
         img = e.type === "officer" ? this.spr.corpseOfficer : this.spr.corpse;
         hScale = 0.16;
+      } else if (e.state === "dead") {
+        // breve espasmo de queda antes de virar corpo
+        img = e.type === "officer" ? this.spr.officerPain : this.spr.guardPain;
+        flash = Math.max(flash, 0.28 * (1 - e.stateT / 0.3));
       } else if (e.state === "attack") {
         img = e.type === "officer" ? this.spr.officerAttack : this.spr.guardAttack;
       } else if (e.state === "pain") {
@@ -895,7 +972,7 @@ export class Game {
       } else {
         img = e.type === "officer" ? this.spr.officerWalkA : this.spr.guardWalkA;
       }
-      drawables.push({ x: e.x, y: e.y, img, hScale, flash: e.hitFlash, liftPx: 0 });
+      drawables.push({ x: e.x, y: e.y, img, hScale, flash, liftPx: 0 });
     }
     for (const p of this.pickups) {
       if (p.taken) continue;
@@ -967,10 +1044,43 @@ export class Game {
     }
     g.globalAlpha = 1;
 
+    // ---- brilhos aditivos (tochas tremulando, tesouros pulsando)
+    const tsec = performance.now() / 1000;
+    g.globalCompositeOperation = "lighter";
+    for (const t of this.torches) {
+      const fl =
+        0.75 +
+        0.25 * Math.sin(tsec * 11 + t.seed) * Math.sin(tsec * 5.3 + t.seed * 2);
+      this.drawBillboard(this.spr.glowWarm, t.gx, t.gy, 0.85 + 0.2 * fl, {
+        alpha: 0.42 + 0.22 * fl,
+        liftPx: -0.12,
+      });
+    }
+    for (const p of this.pickups) {
+      if (p.taken || (p.type !== "treasure" && p.type !== "crown")) continue;
+      this.drawBillboard(this.spr.glowGold, p.x, p.y, 0.5, {
+        alpha: 0.3 + 0.15 * Math.sin(tsec * 4 + p.phase),
+        liftPx: 0.02,
+      });
+    }
+    g.globalCompositeOperation = "source-over";
+
     // ---- arma
     if (this.state !== "title") this.drawWeapon(g, horizon);
 
     g.restore();
+
+    // clarão do disparo iluminando a cena
+    if (this.muzzleT > 0) {
+      const mg = g.createRadialGradient(W / 2, H * 0.62, 6, W / 2, H * 0.62, 120);
+      const ma = Math.min(0.4, this.muzzleT * 5);
+      mg.addColorStop(0, `rgba(255,190,90,${ma.toFixed(3)})`);
+      mg.addColorStop(1, "rgba(255,190,90,0)");
+      g.globalCompositeOperation = "lighter";
+      g.fillStyle = mg;
+      g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = "source-over";
+    }
 
     // ---- overlays de tela
     if (this.dmgFlash > 0) {
@@ -990,8 +1100,114 @@ export class Game {
       g.fillRect(W - 14, 0, 14, H);
     }
 
+    // vinheta + flicker ambiente (luz de tochas)
+    g.drawImage(this.vignette, 0, 0);
+    const tsec2 = performance.now() / 1000;
+    const amb =
+      0.028 + 0.018 * Math.sin(tsec2 * 6.3) + 0.012 * Math.sin(tsec2 * 17.9);
+    if (amb > 0) {
+      g.fillStyle = `rgba(0,0,0,${amb.toFixed(3)})`;
+      g.fillRect(0, 0, W, H);
+    }
+
     if (this.minimap && (this.state === "playing" || this.state === "paused"))
       this.drawMinimap();
+  }
+
+  /** chão e teto texturizados, varridos por linha (floorcasting clássico) */
+  private castFloorCeil(
+    horizon: number,
+    dirX: number,
+    dirY: number,
+    planeX: number,
+    planeY: number
+  ) {
+    const W = VIEW_W;
+    const H = VIEW_H;
+    const buf = this.buf32;
+    const hz = Math.floor(horizon);
+    for (let y = 0; y < H; y++) {
+      const isFloor = y >= hz;
+      const p = isFloor ? y - horizon + 0.5 : horizon - y + 0.5;
+      const rowDist = (H * 0.5) / Math.max(0.5, p);
+      const stepX = (rowDist * 2 * planeX) / W;
+      const stepY = (rowDist * 2 * planeY) / W;
+      let fx = this.px + rowDist * (dirX - planeX);
+      let fy = this.py + rowDist * (dirY - planeY);
+      const tex = isFloor ? this.floorTex : this.ceilTex;
+      const off = y * W;
+      for (let x = 0; x < W; x++) {
+        const tx = ((fx * 64) | 0) & 63;
+        const ty = ((fy * 64) | 0) & 63;
+        buf[off + x] = tex[(ty << 6) | tx];
+        fx += stepX;
+        fy += stepY;
+      }
+    }
+  }
+
+  /** textura da parede: tochas animadas + variações determinísticas */
+  private wallTexOf(cell: number, cx: number, cy: number): HTMLCanvasElement {
+    if (cell === 8) {
+      const frames = this.walls.get(8)!;
+      const f =
+        Math.floor(performance.now() / 110 + cx * 3 + cy * 5) % frames.length;
+      return frames[f];
+    }
+    let id = cell;
+    if (cell === 1 && (cx * 7 + cy * 13) % 4 === 0) id = 9;
+    else if (cell === 2 && (cx * 3 + cy * 11) % 5 === 0) id = 10;
+    const frames = this.walls.get(id) ?? this.walls.get(1)!;
+    return frames[0];
+  }
+
+  /** sprite sempre de frente para a câmera, respeitando o z-buffer */
+  private drawBillboard(
+    img: HTMLCanvasElement,
+    x: number,
+    y: number,
+    hScale: number,
+    opts: { alpha?: number; liftPx?: number } = {}
+  ) {
+    const g = this.ctx;
+    const relX = x - this.px;
+    const relY = y - this.py;
+    const transX = this.rInvDet * (this.rDirY * relX - this.rDirX * relY);
+    const transY = this.rInvDet * (-this.rPlaneY * relX + this.rPlaneX * relY);
+    if (transY < 0.15) return;
+    const screenX = (VIEW_W / 2) * (1 + transX / transY);
+    const fullH = VIEW_H / transY;
+    const height = fullH * hScale;
+    const width = height * (img.width / img.height);
+    const bottom = this.rHorizon + fullH / 2 + (opts.liftPx ?? 0) * fullH;
+    const top = bottom - height;
+    const startX = Math.max(0, Math.floor(screenX - width / 2));
+    const endX = Math.min(VIEW_W - 1, Math.ceil(screenX + width / 2));
+    if (startX > endX) return;
+    if (opts.alpha !== undefined) g.globalAlpha = opts.alpha;
+    for (let stripe = startX; stripe <= endX; stripe++) {
+      if (this.zbuf[stripe] <= transY) continue;
+      const srcX = ((stripe - (screenX - width / 2)) / width) * img.width;
+      if (srcX < 0 || srcX >= img.width) continue;
+      g.drawImage(img, srcX, 0, 1, img.height, stripe, top, 1, height);
+    }
+    if (opts.alpha !== undefined) g.globalAlpha = 1;
+  }
+
+  private makeVignette(): HTMLCanvasElement {
+    const c = document.createElement("canvas");
+    c.width = VIEW_W;
+    c.height = VIEW_H;
+    const g = c.getContext("2d")!;
+    const grad = g.createRadialGradient(
+      VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.42,
+      VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.95
+    );
+    grad.addColorStop(0, "rgba(0,0,0,0)");
+    grad.addColorStop(1, "rgba(0,0,0,0.42)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, VIEW_W, VIEW_H);
+    return c;
   }
 
   private drawWeapon(g: CanvasRenderingContext2D, horizon: number) {
@@ -1023,7 +1239,7 @@ export class Game {
     g.fillRect(0, 0, w * S, h * S);
     const colors: Record<number, string> = {
       1: "#8a3123", 2: "#71787f", 3: "#3c4f96", 4: "#6f4a22",
-      5: "#f2b21c", 6: "#c9a227", 7: "#a31616",
+      5: "#f2b21c", 6: "#c9a227", 7: "#a31616", 8: "#e07b1f",
     };
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
