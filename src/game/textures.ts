@@ -1,5 +1,7 @@
-// Texturas de parede 64x64 geradas proceduralmente (estilo Wolfenstein 3D)
-// + texturas de chão/teto em buffers Uint32 para floorcasting
+// Texturas de parede 64x64 — tema "Operação Sampa": São Paulo invadida por aliens.
+// IDs: 1 tijolo paulista | 2 concreto (Copan) | 3 azulejo do metrô | 4 grafite
+//      5 porta "SAÍDA" | 6 elevador "SAÍDA" | 7 parede c/ bandeira | 8 lampião (3 frames)
+//      9 tijolo c/ gosma alien | 10 concreto úmido (variações determinísticas)
 
 export const TEX = 64;
 
@@ -35,23 +37,23 @@ function speckle(ctx: CanvasRenderingContext2D, rand: () => number, amount: numb
   }
 }
 
-/** 1 — tijolos vermelhos do castelo */
+/** 1 — tijolo paulista (centro antigo) */
 function brickTexture(): HTMLCanvasElement {
   const c = makeCanvas(TEX, TEX);
   const g = c.getContext("2d")!;
   const rand = rng(101);
-  g.fillStyle = "#3d150f";
+  g.fillStyle = "#33170f";
   g.fillRect(0, 0, TEX, TEX);
   const bh = 8, bw = 16;
   for (let row = 0; row < TEX / bh; row++) {
     const off = row % 2 === 0 ? 0 : bw / 2;
     for (let col = -1; col < TEX / bw + 1; col++) {
       const v = 0.82 + rand() * 0.36;
-      g.fillStyle = shade("#8a3123", v);
+      g.fillStyle = shade("#8a4030", v);
       g.fillRect(col * bw + off + 1, row * bh + 1, bw - 2, bh - 2);
-      g.fillStyle = shade("#8a3123", v * 1.25);
+      g.fillStyle = shade("#8a4030", v * 1.25);
       g.fillRect(col * bw + off + 1, row * bh + 1, bw - 2, 1);
-      g.fillStyle = shade("#8a3123", v * 0.7);
+      g.fillStyle = shade("#8a4030", v * 0.7);
       g.fillRect(col * bw + off + 1, row * bh + bh - 2, bw - 2, 1);
     }
   }
@@ -59,28 +61,32 @@ function brickTexture(): HTMLCanvasElement {
   return c;
 }
 
-/** 2 — blocos de pedra cinza */
-function stoneTexture(): HTMLCanvasElement {
+/** 2 — concreto brutalista (painéis com furos de forma, estilo Copan/MASP) */
+function concreteTexture(): HTMLCanvasElement {
   const c = makeCanvas(TEX, TEX);
   const g = c.getContext("2d")!;
   const rand = rng(202);
-  g.fillStyle = "#26292e";
+  g.fillStyle = shade("#78808a", 0.55);
   g.fillRect(0, 0, TEX, TEX);
-  const bh = 16, bw = 32;
-  for (let row = 0; row < TEX / bh; row++) {
-    const off = row % 2 === 0 ? 0 : bw / 2;
-    for (let col = -1; col < TEX / bw + 1; col++) {
-      const v = 0.85 + rand() * 0.3;
-      g.fillStyle = shade("#71787f", v);
-      g.fillRect(col * bw + off + 1, row * bh + 1, bw - 2, bh - 2);
-      g.fillStyle = shade("#71787f", v * 1.22);
-      g.fillRect(col * bw + off + 1, row * bh + 1, bw - 2, 2);
-      g.fillStyle = shade("#71787f", v * 0.62);
-      g.fillRect(col * bw + off + 1, row * bh + bh - 3, bw - 2, 2);
+  for (let p = 0; p < 2; p++) {
+    for (let q = 0; q < 2; q++) {
+      const v = 0.88 + rand() * 0.24;
+      g.fillStyle = shade("#78808a", v);
+      g.fillRect(p * 32 + 1, q * 32 + 1, 30, 30);
+      g.fillStyle = shade("#78808a", v * 1.2);
+      g.fillRect(p * 32 + 1, q * 32 + 1, 30, 2);
+      g.fillStyle = shade("#78808a", v * 0.6);
+      g.fillRect(p * 32 + 1, q * 32 + 29, 30, 2);
+      // furos de forma (brutalismo)
+      g.fillStyle = shade("#78808a", v * 0.45);
+      g.beginPath();
+      g.arc(p * 32 + 8, q * 32 + 16, 2.2, 0, Math.PI * 2);
+      g.arc(p * 32 + 24, q * 32 + 16, 2.2, 0, Math.PI * 2);
+      g.fill();
     }
   }
-  g.strokeStyle = "rgba(20,22,25,0.65)";
-  for (let i = 0; i < 5; i++) {
+  g.strokeStyle = "rgba(20,22,25,0.5)";
+  for (let i = 0; i < 4; i++) {
     g.beginPath();
     let x = rand() * TEX, y = rand() * TEX;
     g.moveTo(x, y);
@@ -94,97 +100,66 @@ function stoneTexture(): HTMLCanvasElement {
   return c;
 }
 
-/** 3 — painel azul (ala militar) */
-function blueTexture(): HTMLCanvasElement {
+/** 3 — azulejo do Metrô Sé (brilho cerâmico azul) */
+function subwayTileTexture(): HTMLCanvasElement {
   const c = makeCanvas(TEX, TEX);
   const g = c.getContext("2d")!;
   const rand = rng(303);
-  g.fillStyle = shade("#31407c", 0.55);
+  g.fillStyle = "#1b2f52";
   g.fillRect(0, 0, TEX, TEX);
-  for (let p = 0; p < 4; p++) {
-    const v = 0.9 + rand() * 0.2;
-    g.fillStyle = shade("#3c4f96", v);
-    g.fillRect(p * 16 + 1, 4, 14, 56);
-    g.fillStyle = shade("#3c4f96", v * 1.3);
-    g.fillRect(p * 16 + 1, 4, 14, 3);
-    g.fillStyle = shade("#3c4f96", v * 0.6);
-    g.fillRect(p * 16 + 1, 56, 14, 4);
-    g.fillStyle = shade("#3c4f96", v * 1.55);
-    g.fillRect(p * 16 + 2, 8, 2, 2);
-    g.fillRect(p * 16 + 12, 8, 2, 2);
-    g.fillRect(p * 16 + 2, 52, 2, 2);
-    g.fillRect(p * 16 + 12, 52, 2, 2);
+  for (let ty = 0; ty < 8; ty++) {
+    const off = ty % 2 === 0 ? 0 : 8;
+    for (let tx = -1; tx < 5; tx++) {
+      const v = 0.9 + rand() * 0.25;
+      g.fillStyle = shade("#2e63b8", v);
+      g.fillRect(tx * 16 + off + 1, ty * 8 + 1, 14, 6);
+      g.fillStyle = shade("#2e63b8", v * 1.45);
+      g.fillRect(tx * 16 + off + 1, ty * 8 + 1, 14, 2);
+      g.fillRect(tx * 16 + off + 1, ty * 8 + 1, 2, 6);
+      g.fillStyle = "rgba(255,255,255,0.35)";
+      g.fillRect(tx * 16 + off + 2, ty * 8 + 2, 2, 1);
+    }
   }
-  g.fillStyle = shade("#31407c", 0.4);
-  g.fillRect(0, 0, TEX, 4);
-  g.fillRect(0, 60, TEX, 4);
-  speckle(g, rand, 200, 0.25, 0.07);
+  speckle(g, rand, 120, 0.18, 0.1);
   return c;
 }
 
-/** 4 — madeira (escritórios) */
-function woodTexture(): HTMLCanvasElement {
+/** 4 — paredão de grafite (Beco do Batman) */
+function graffitiTexture(): HTMLCanvasElement {
   const c = makeCanvas(TEX, TEX);
   const g = c.getContext("2d")!;
   const rand = rng(404);
-  g.fillStyle = "#2c1c0c";
+  g.fillStyle = "#241f2b";
   g.fillRect(0, 0, TEX, TEX);
-  for (let p = 0; p < 8; p++) {
-    const v = 0.8 + rand() * 0.4;
-    g.fillStyle = shade("#6f4a22", v);
-    g.fillRect(p * 8 + 1, 0, 6, TEX);
-    g.fillStyle = shade("#6f4a22", v * 1.25);
-    g.fillRect(p * 8 + 1, 0, 1, TEX);
-    g.strokeStyle = shade("#6f4a22", v * 0.7);
-    for (let s = 0; s < 3; s++) {
-      const x = p * 8 + 2 + Math.floor(rand() * 4);
-      g.beginPath();
-      g.moveTo(x, 0);
-      g.bezierCurveTo(x + 2, 20, x - 2, 44, x + 1, 64);
-      g.stroke();
-    }
+  // respingos e formas
+  const cols = ["#e84393", "#00cec9", "#f2b21c", "#4cc95e", "#8e44ad", "#e17055"];
+  for (let i = 0; i < 14; i++) {
+    g.fillStyle = cols[i % cols.length];
+    g.globalAlpha = 0.85;
+    const x = rand() * TEX, y = rand() * TEX;
+    const w = 6 + rand() * 16, h = 3 + rand() * 10;
+    g.fillRect(x, y, w, h);
+    // escorrido de tinta
+    if (rand() > 0.4) g.fillRect(x + rand() * w, y + h, 2, 4 + rand() * 10);
   }
-  g.fillStyle = "#1c1108";
-  g.fillRect(0, 30, TEX, 2);
-  speckle(g, rand, 160, 0.2, 0.05);
-  return c;
-}
-
-/** 5 — porta de metal */
-function doorTexture(): HTMLCanvasElement {
-  const c = makeCanvas(TEX, TEX);
-  const g = c.getContext("2d")!;
-  const rand = rng(505);
-  g.fillStyle = "#20232a";
-  g.fillRect(0, 0, TEX, TEX);
-  for (let p = 0; p < 8; p++) {
-    g.fillStyle = shade("#565e6b", 0.85 + rand() * 0.3);
-    g.fillRect(p * 8 + 1, 0, 6, TEX);
-    g.fillStyle = shade("#565e6b", 1.4);
-    g.fillRect(p * 8 + 1, 0, 1, TEX);
-  }
-  g.fillStyle = "#2b2f37";
-  g.fillRect(16, 18, 32, 26);
+  g.globalAlpha = 1;
+  // tag "SP"
+  g.fillStyle = "#f4f0e8";
+  g.font = "bold 17px monospace";
+  g.fillText("SP", 22, 40);
+  g.strokeStyle = "#111017";
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(4, 52);
+  g.bezierCurveTo(18, 44, 30, 58, 60, 48);
+  g.stroke();
   g.strokeStyle = "#f2b21c";
   g.lineWidth = 2;
-  g.strokeRect(17, 19, 30, 24);
-  g.fillStyle = "#f2b21c";
   g.beginPath();
-  g.moveTo(32, 22); g.lineTo(42, 31); g.lineTo(32, 40); g.lineTo(22, 31);
-  g.closePath();
-  g.fill();
-  g.fillStyle = "#2b2f37";
-  g.fillRect(30, 29, 4, 4);
-  for (let x = -8; x < TEX; x += 12) {
-    g.fillStyle = "#f2b21c";
-    g.beginPath();
-    g.moveTo(x, 64); g.lineTo(x + 6, 52); g.lineTo(x + 12, 52); g.lineTo(x + 6, 64);
-    g.closePath();
-    g.fill();
-  }
-  g.fillStyle = "#f2b21c";
-  g.fillRect(0, 0, TEX, 2);
-  speckle(g, rand, 150, 0.25, 0.05);
+  g.moveTo(2, 12);
+  g.bezierCurveTo(20, 4, 44, 18, 62, 8);
+  g.stroke();
+  speckle(g, rand, 200, 0.25, 0.05);
   return c;
 }
 
@@ -211,7 +186,47 @@ function drawWord(g: CanvasRenderingContext2D, word: string, x0: number, y0: num
   }
 }
 
-/** 6 — parede do elevador de saída (EXIT) */
+function hazardStripes(g: CanvasRenderingContext2D, y: number, h: number) {
+  g.fillStyle = "#171307";
+  g.fillRect(0, y, TEX, h);
+  g.fillStyle = "#f2b21c";
+  for (let x = -8; x < TEX; x += 12) {
+    g.beginPath();
+    g.moveTo(x, y + h); g.lineTo(x + 6, y); g.lineTo(x + 10, y); g.lineTo(x + 4, y + h);
+    g.closePath();
+    g.fill();
+  }
+}
+
+/** 5 — porta de metal com placa SAÍDA */
+function doorTexture(): HTMLCanvasElement {
+  const c = makeCanvas(TEX, TEX);
+  const g = c.getContext("2d")!;
+  const rand = rng(505);
+  g.fillStyle = "#20232a";
+  g.fillRect(0, 0, TEX, TEX);
+  for (let p = 0; p < 8; p++) {
+    g.fillStyle = shade("#565e6b", 0.85 + rand() * 0.3);
+    g.fillRect(p * 8 + 1, 0, 6, TEX);
+    g.fillStyle = shade("#565e6b", 1.4);
+    g.fillRect(p * 8 + 1, 0, 1, TEX);
+  }
+  // placa verde SAÍDA
+  g.fillStyle = "#0b5c2b";
+  g.fillRect(14, 14, 36, 16);
+  g.strokeStyle = "#e8f5e9";
+  g.lineWidth = 1;
+  g.strokeRect(14.5, 14.5, 35, 15);
+  drawWord(g, "SAIDA", 17, 19, 1, "#e8f5e9");
+  // faixa de perigo
+  hazardStripes(g, 50, 10);
+  g.fillStyle = "#f2b21c";
+  g.fillRect(0, 0, TEX, 2);
+  speckle(g, rand, 150, 0.25, 0.05);
+  return c;
+}
+
+/** 6 — elevador de fuga (SAÍDA) */
 function exitTexture(): HTMLCanvasElement {
   const c = makeCanvas(TEX, TEX);
   const g = c.getContext("2d")!;
@@ -219,203 +234,169 @@ function exitTexture(): HTMLCanvasElement {
   g.fillStyle = shade("#8a731d", 0.5);
   g.fillRect(0, 0, TEX, TEX);
   g.fillStyle = shade("#c9a227", 1);
-  g.fillRect(2, 6, 29, 54);
+  g.fillRect(2, 12, 29, 46);
   g.fillStyle = shade("#c9a227", 0.82);
-  g.fillRect(33, 6, 29, 54);
+  g.fillRect(33, 12, 29, 46);
   g.fillStyle = shade("#c9a227", 1.35);
-  g.fillRect(2, 6, 29, 3);
-  g.fillRect(33, 6, 29, 3);
+  g.fillRect(2, 12, 29, 3);
+  g.fillRect(33, 12, 29, 3);
   g.fillStyle = "#171307";
-  g.fillRect(31, 6, 2, 54);
-  g.fillStyle = "#171307";
-  g.fillRect(0, 0, TEX, 5);
-  g.fillRect(0, 59, TEX, 5);
-  g.fillStyle = "#f2b21c";
-  for (let x = -6; x < TEX; x += 10) {
-    g.beginPath();
-    g.moveTo(x, 5); g.lineTo(x + 5, 0); g.lineTo(x + 9, 0); g.lineTo(x + 4, 5);
-    g.closePath(); g.fill();
-    g.beginPath();
-    g.moveTo(x, 64); g.lineTo(x + 5, 59); g.lineTo(x + 9, 59); g.lineTo(x + 4, 64);
-    g.closePath(); g.fill();
-  }
-  drawWord(g, "EXIT", 13, 24, 2, "#171307");
-  drawWord(g, "SAIDA", 11, 40, 1, "#171307");
+  g.fillRect(31, 12, 2, 46);
+  // placa verde SAÍDA no topo
+  g.fillStyle = "#0b5c2b";
+  g.fillRect(10, 2, 44, 9);
+  drawWord(g, "SAIDA", 15, 4, 1, "#e8f5e9");
+  hazardStripes(g, 58, 6);
   speckle(g, rand, 120, 0.2, 0.08);
   return c;
 }
 
-/** 7 — tijolos com bandeira (detalhe) */
-function bannerTexture(): HTMLCanvasElement {
+/** 7 — tijolo com bandeira do Brasil */
+function flagTexture(): HTMLCanvasElement {
   const c = brickTexture();
   const g = c.getContext("2d")!;
-  g.fillStyle = "#7a1010";
-  g.fillRect(14, 10, 36, 40);
-  g.fillStyle = "#a31616";
-  g.fillRect(16, 12, 32, 36);
-  g.fillStyle = "#e8e2d2";
+  // mastro
+  g.fillStyle = "#8c8c8c";
+  g.fillRect(13, 8, 2, 46);
+  // bandeira
+  g.fillStyle = "#009739";
+  g.fillRect(16, 10, 36, 26);
+  g.fillStyle = "#00722c";
+  g.fillRect(16, 33, 36, 3);
+  g.fillStyle = "#fedd00";
   g.beginPath();
-  g.arc(32, 28, 8, 0, Math.PI * 2);
+  g.moveTo(34, 13); g.lineTo(48, 23); g.lineTo(34, 33); g.lineTo(20, 23);
+  g.closePath();
   g.fill();
-  g.fillStyle = "#7a1010";
-  g.fillRect(29, 20, 6, 16);
-  g.fillRect(24, 25, 16, 6);
-  g.fillStyle = "#3a0a0a";
-  g.fillRect(14, 48, 36, 4);
+  g.fillStyle = "#002776";
+  g.beginPath();
+  g.arc(34, 23, 6, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#f4f0e8";
+  g.fillRect(29, 22, 10, 2);
   return c;
 }
 
-/** 8 — tocha animada na parede de tijolos (3 quadros) */
-function torchFrames(): HTMLCanvasElement[] {
-  const flames = [
-    { h: 12, w: 7, core: 5, dx: 0 },
-    { h: 15, w: 8, core: 6, dx: 1 },
-    { h: 10, w: 6, core: 4, dx: -1 },
-  ];
-  const frames: HTMLCanvasElement[] = [];
-  for (let i = 0; i < flames.length; i++) {
-    const f = flames[i];
-    const c = brickTexture();
+/** 8 — tijolo com lampião de parede (3 frames de flicker) */
+function lampFrames(): HTMLCanvasElement[] {
+  const base = brickTexture();
+  const bulbColors = ["#ffe08a", "#f2a03c", "#ffd97a"];
+  const haloAlphas = [0.5, 0.3, 0.42];
+  return bulbColors.map((bulb, i) => {
+    const c = makeCanvas(TEX, TEX);
     const g = c.getContext("2d")!;
-    const cx = 32 + f.dx;
-    const baseY = 30;
-    // halo de luz na parede
-    const glow = g.createRadialGradient(cx, baseY - 8, 2, cx, baseY - 8, 27);
-    glow.addColorStop(0, "rgba(255,160,50,0.5)");
-    glow.addColorStop(1, "rgba(255,160,50,0)");
-    g.fillStyle = glow;
-    g.fillRect(0, 0, TEX, TEX);
-    // suporte da tocha
-    g.fillStyle = "#2a2118";
-    g.fillRect(30, 30, 5, 12);
-    g.fillStyle = "#4d3a24";
-    g.fillRect(29, 28, 7, 3);
-    g.fillRect(30, 40, 5, 3);
-    // chama em camadas
-    g.fillStyle = "#e85d04";
+    g.drawImage(base, 0, 0);
+    // halo
+    const grad = g.createRadialGradient(32, 26, 2, 32, 26, 22);
+    grad.addColorStop(0, `rgba(255,190,90,${haloAlphas[i]})`);
+    grad.addColorStop(1, "rgba(255,190,90,0)");
+    g.fillStyle = grad;
+    g.fillRect(4, 2, 56, 50);
+    // braço de metal
+    g.fillStyle = "#3a3f47";
+    g.fillRect(30, 8, 4, 8);
+    // luminária
+    g.fillStyle = "#23262c";
+    g.fillRect(24, 14, 16, 5);
+    g.fillStyle = "#4a505a";
+    g.fillRect(24, 14, 16, 1);
+    // lâmpada
+    g.fillStyle = bulb;
+    g.fillRect(26, 19, 12, 6);
+    g.fillStyle = "rgba(255,255,255,0.65)";
+    g.fillRect(27, 20, 3, 2);
+    // cone de luz descendo
+    g.fillStyle = `rgba(255,190,90,${haloAlphas[i] * 0.35})`;
     g.beginPath();
-    g.ellipse(cx, baseY - f.h / 2 - 1, f.w / 2 + 2, f.h / 2 + 3, 0, 0, Math.PI * 2);
+    g.moveTo(26, 25);
+    g.lineTo(20, 48);
+    g.lineTo(44, 48);
+    g.lineTo(38, 25);
+    g.closePath();
     g.fill();
-    g.fillStyle = "#ffb428";
-    g.beginPath();
-    g.ellipse(cx, baseY - f.h / 2, f.w / 2, f.h / 2 + 1, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#ffe98a";
-    g.beginPath();
-    g.ellipse(cx, baseY - f.h / 3, f.core / 2, f.core, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#fff8dc";
-    g.fillRect(cx - 1, baseY - f.core - 2, 2, Math.max(2, f.core - 2));
-    // fagulhas
-    g.fillStyle = "#ffcf5e";
-    g.fillRect(cx + 4 + i, baseY - f.h - 4, 1, 1);
-    g.fillRect(cx - 5, baseY - f.h - 1 - i, 1, 1);
-    frames.push(c);
-  }
-  return frames;
+    return c;
+  });
 }
 
-/** 9 — tijolos manchados de sangue */
-function bloodBrickTexture(): HTMLCanvasElement {
+/** 9 — tijolo com gosma alienígena escorrendo */
+function slimeBrickTexture(): HTMLCanvasElement {
   const c = brickTexture();
   const g = c.getContext("2d")!;
   const rand = rng(909);
-  g.fillStyle = "rgba(90,8,8,0.85)";
-  for (let i = 0; i < 10; i++) {
-    g.beginPath();
-    g.ellipse(rand() * TEX, rand() * TEX, 2 + rand() * 5, 2 + rand() * 4, rand() * 3, 0, Math.PI * 2);
-    g.fill();
+  for (let i = 0; i < 7; i++) {
+    const x = 3 + Math.floor(rand() * 56);
+    const len = 8 + Math.floor(rand() * 30);
+    g.fillStyle = "#2c8a3e";
+    g.fillRect(x, 0, 3, len);
+    g.fillStyle = "#4cc95e";
+    g.fillRect(x + 1, 0, 1, len);
+    g.fillStyle = "#7fe08a";
+    g.fillRect(x + 1, len - 2, 1, 2);
   }
-  g.fillStyle = "rgba(112,10,10,0.8)";
-  for (let i = 0; i < 6; i++) {
-    const x = Math.floor(rand() * TEX);
-    const y0 = Math.floor(rand() * 30);
-    g.fillRect(x, y0, 2, 8 + Math.floor(rand() * 22));
-  }
+  // poça no rodapé
+  g.fillStyle = "#2c8a3e";
+  g.fillRect(0, 60, TEX, 4);
+  g.fillStyle = "#4cc95e";
+  for (let x = 0; x < TEX; x += 6) g.fillRect(x + Math.floor(rand() * 4), 59, 3, 1);
   return c;
 }
 
-/** 10 — pedra com musgo */
-function mossStoneTexture(): HTMLCanvasElement {
-  const c = stoneTexture();
+/** 10 — concreto úmido com limo */
+function dampConcreteTexture(): HTMLCanvasElement {
+  const c = concreteTexture();
   const g = c.getContext("2d")!;
   const rand = rng(1010);
-  for (let i = 0; i < 13; i++) {
-    g.fillStyle = `rgba(${70 + Math.floor(rand() * 30)},${100 + Math.floor(rand() * 35)},55,${(0.22 + rand() * 0.25).toFixed(2)})`;
-    g.beginPath();
-    g.ellipse(rand() * TEX, rand() * TEX, 3 + rand() * 7, 2 + rand() * 5, rand() * 3, 0, Math.PI * 2);
-    g.fill();
-  }
-  return c;
-}
-
-/** chão — lajes escuras de pedra com sujeira */
-function floorTexture(): HTMLCanvasElement {
-  const c = makeCanvas(TEX, TEX);
-  const g = c.getContext("2d")!;
-  const rand = rng(707);
-  g.fillStyle = "#24211c";
-  g.fillRect(0, 0, TEX, TEX);
-  for (let py = 0; py < 2; py++) {
-    for (let px = 0; px < 2; px++) {
-      const v = 0.85 + rand() * 0.3;
-      g.fillStyle = shade("#4a453a", v);
-      g.fillRect(px * 32 + 1, py * 32 + 1, 30, 30);
-      g.fillStyle = shade("#4a453a", v * 1.18);
-      g.fillRect(px * 32 + 1, py * 32 + 1, 30, 2);
-      g.fillStyle = shade("#4a453a", v * 0.66);
-      g.fillRect(px * 32 + 1, py * 32 + 28, 30, 3);
-    }
-  }
   for (let i = 0; i < 9; i++) {
-    g.fillStyle = `rgba(18,16,12,${(0.12 + rand() * 0.16).toFixed(2)})`;
-    const r = 4 + rand() * 9;
+    const x = rand() * TEX, y = rand() * TEX;
+    g.fillStyle = `rgba(76,150,80,${0.2 + rand() * 0.25})`;
     g.beginPath();
-    g.ellipse(8 + rand() * (TEX - 16), 8 + rand() * (TEX - 16), r, r * 0.7, rand() * 3, 0, Math.PI * 2);
+    g.ellipse(x, y, 3 + rand() * 6, 2 + rand() * 4, 0, 0, Math.PI * 2);
     g.fill();
   }
-  speckle(g, rand, 380, 0.2, 0.05);
+  g.fillStyle = "rgba(30,40,30,0.35)";
+  g.fillRect(0, 54, TEX, 10);
   return c;
 }
 
-/** teto — lajes de pedra azuladas */
-function ceilTexture(): HTMLCanvasElement {
-  const c = makeCanvas(TEX, TEX);
-  const g = c.getContext("2d")!;
-  const rand = rng(808);
-  g.fillStyle = "#17191d";
-  g.fillRect(0, 0, TEX, TEX);
-  for (let py = 0; py < 2; py++) {
-    for (let px = 0; px < 2; px++) {
-      const v = 0.85 + rand() * 0.3;
-      g.fillStyle = shade("#33383f", v);
-      g.fillRect(px * 32 + 1, py * 32 + 1, 30, 30);
-      g.fillStyle = shade("#33383f", v * 0.6);
-      g.fillRect(px * 32 + 1, py * 32 + 28, 30, 3);
+// ------------------------------------------------- piso e teto (buffers 64x64)
+const FLOOR_PAL = [0x2b2926, 0x33302b, 0x242220, 0x3a362e];
+const CEIL_PAL = [0x20262c, 0x272e35, 0x181d22, 0x2d343c];
+
+function floorTile(): Uint32Array {
+  const buf = new Uint32Array(TEX * TEX);
+  const rand = rng(1313);
+  for (let y = 0; y < TEX; y++) {
+    for (let x = 0; x < TEX; x++) {
+      const mortar = x % 32 < 2 || ((y + (Math.floor(x / 32) % 2) * 16) % 32) < 2;
+      let col: number;
+      if (mortar) col = 0x17150f;
+      else {
+        const r = rand();
+        col = FLOOR_PAL[r < 0.5 ? 0 : r < 0.8 ? 1 : r < 0.92 ? 2 : 3];
+      }
+      buf[y * TEX + x] = 0xff000000 | ((col & 0xff) << 16) | (col & 0xff00) | ((col >> 16) & 0xff);
     }
   }
-  g.strokeStyle = "rgba(10,11,13,0.6)";
-  for (let i = 0; i < 4; i++) {
-    g.beginPath();
-    let x = rand() * TEX, y = rand() * TEX;
-    g.moveTo(x, y);
-    for (let s = 0; s < 4; s++) {
-      x += rand() * 14 - 7; y += rand() * 12 - 6;
-      g.lineTo(x, y);
-    }
-    g.stroke();
-  }
-  speckle(g, rand, 300, 0.22, 0.04);
-  return c;
+  return buf;
 }
 
-function toU32(c: HTMLCanvasElement): Uint32Array {
-  const d = c.getContext("2d")!.getImageData(0, 0, TEX, TEX);
-  return new Uint32Array(d.data.buffer);
+function ceilTile(): Uint32Array {
+  const buf = new Uint32Array(TEX * TEX);
+  const rand = rng(2626);
+  for (let y = 0; y < TEX; y++) {
+    for (let x = 0; x < TEX; x++) {
+      const r = rand();
+      let col = CEIL_PAL[r < 0.55 ? 0 : r < 0.85 ? 1 : r < 0.95 ? 2 : 3];
+      if (x % 21 < 3) col = 0x12161a; // vigas
+      if (y % 32 < 2) col = 0x15191e;
+      buf[y * TEX + x] = 0xff000000 | ((col & 0xff) << 16) | (col & 0xff00) | ((col >> 16) & 0xff);
+    }
+  }
+  return buf;
 }
 
 export interface TexSet {
-  walls: Map<number, HTMLCanvasElement[]>; // id -> quadros de animação
+  walls: Map<number, HTMLCanvasElement[]>;
   floor: Uint32Array;
   ceil: Uint32Array;
 }
@@ -423,14 +404,14 @@ export interface TexSet {
 export function buildTextures(): TexSet {
   const walls = new Map<number, HTMLCanvasElement[]>();
   walls.set(1, [brickTexture()]);
-  walls.set(2, [stoneTexture()]);
-  walls.set(3, [blueTexture()]);
-  walls.set(4, [woodTexture()]);
+  walls.set(2, [concreteTexture()]);
+  walls.set(3, [subwayTileTexture()]);
+  walls.set(4, [graffitiTexture()]);
   walls.set(5, [doorTexture()]);
   walls.set(6, [exitTexture()]);
-  walls.set(7, [bannerTexture()]);
-  walls.set(8, torchFrames());
-  walls.set(9, [bloodBrickTexture()]);
-  walls.set(10, [mossStoneTexture()]);
-  return { walls, floor: toU32(floorTexture()), ceil: toU32(ceilTexture()) };
+  walls.set(7, [flagTexture()]);
+  walls.set(8, lampFrames());
+  walls.set(9, [slimeBrickTexture()]);
+  walls.set(10, [dampConcreteTexture()]);
+  return { walls, floor: floorTile(), ceil: ceilTile() };
 }

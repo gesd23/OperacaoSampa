@@ -1,4 +1,5 @@
-// Sprites em pixel art desenhados por código (guardas, oficiais, itens, armas)
+// Sprites pixel art — tema "Operação Sampa": aliens invasores em São Paulo.
+// Rastejadores verdes, comandantes roxos, gosma, guaraná, munição, esmeralda e coroa imperial.
 
 function makeCanvas(w: number, h: number) {
   const c = document.createElement("canvas");
@@ -26,217 +27,327 @@ export function drawPixels(rows: string[], palette: Record<string, string>): HTM
   return c;
 }
 
-// ------------------------------------------------ guard / officer bodies
-const GUARD_ROWS_WALK_A = [
-  "....HHHHHH....",
-  "...HHHHHHHH...",
-  "...HssssssH...",
-  "...sesssses...",
-  "...ssssssss...",
-  "...sssmmsss...",
-  "....ssssss....",
-  "..uuuuuuuuuu..",
-  ".uuugggggguuu.",
-  ".uuugsggsguuu.",
-  "..uuuuuuuuuu..",
-  "..uuuuuuuuuu..",
-  "..BBBBBBBBBB..",
-  "..uuuuuuuuuu..",
-  "..duuuuuuuud..",
-  "..duu....uud..",
-  "..duu....uud..",
-  "..bbb....bbb..",
-  ".bbbb....bbbb.",
-];
-
-const GUARD_ROWS_WALK_B = [
-  "....HHHHHH....",
-  "...HHHHHHHH...",
-  "...HssssssH...",
-  "...sesssses...",
-  "...ssssssss...",
-  "...sssmmsss...",
-  "....ssssss....",
-  "..uuuuuuuuuu..",
-  ".uuugggggguuu.",
-  ".uuugsggsguuu.",
-  "..uuuuuuuuuu..",
-  "..uuuuuuuuuu..",
-  "..BBBBBBBBBB..",
-  "..uuuuuuuuuu..",
-  "..duuuuuuuud..",
-  ".duu...uuud...",
-  ".duu...uuud...",
-  ".bbb...bbbb...",
-  "bbbb....bbbb..",
-];
-
-const GUARD_ROWS_ATTACK = [
-  "....HHHHHH....",
-  "...HHHHHHHH...",
-  "...HssssssH...",
-  "...sesssses...",
-  "...ssssssss...",
-  "...sssOOsss...",
-  "....ssssss....",
-  "..uuuuuuuuuu..",
-  ".uuuuGGGGuuuu.",
-  ".uuuksGGskuuu.",
-  "..uuuuuuuuuu..",
-  "..uuuuuuuuuu..",
-  "..BBBBBBBBBB..",
-  "..uuuuuuuuuu..",
-  "..duuuuuuuud..",
-  "..duu....uud..",
-  "..duu....uud..",
-  "..bbb....bbb..",
-  ".bbbb....bbbb.",
-];
-
-const GUARD_ROWS_PAIN = [
-  "....HHHHHH....",
-  "...HHHHHHHH...",
-  "...HssssssH...",
-  "...sesssses...",
-  "...ssssssss...",
-  "...sssOOsss...",
-  "....ssssss....",
-  ".uu.uuuuuu.uu.",
-  ".ks.uuuuuu.sk.",
-  "..u.uuuuuu.u..",
-  "..uuuuuuuuuu..",
-  "..uuuuuuuuuu..",
-  "..BBBBBBBBBB..",
-  "..uuuuuuuuuu..",
-  "..duuuuuuuud..",
-  "..duu....uud..",
-  "..duu....uud..",
-  "..bbb....bbb..",
-  ".bbbb....bbbb.",
-];
-
-const GUARD_PAL = {
-  H: "#47532f",
-  s: "#e0ad7e",
-  e: "#181a14",
-  m: "#5d3b26",
-  O: "#3c1512",
-  u: "#5c6b3c",
-  d: "#3f4d27",
-  B: "#26221a",
-  b: "#211e1a",
-  g: "#232428",
-  G: "#3c3f46",
-  k: "#e0ad7e",
+// ------------------------------------------------ alien rastejador (verde)
+const ALIEN_PAL = {
+  H: "#3fae4e", // cabeça/corpo
+  h: "#7fe08a", // destaque
+  d: "#2c8a3e", // sombra
+  B: "#8ae096", // barriga
+  E: "#0b120b", // olhos
+  W: "#c8ffd0", // brilho do olho
+  m: "#123016", // boca
+  L: "#256e33", // pernas
+  A: "#2c8a3e", // garras
+  p: "#eaff6b", // plasma
 };
 
+// H cabeça | h brilho | B barriga | E olho | W pupila | m boca | A garra | L perna
+const ALIEN_WALK_A = [
+  "....HHHHHH....",
+  "...HhHHHHhH...",
+  "..HhHHHHHHhH..",
+  "..HEEHHHHEEH..",
+  "..HEWEHHHEWEH.",
+  "..HHHHmmHHHH..",
+  "...HHHmmHHH...",
+  "....HHHHHH....",
+  "...BBBBBBBB...",
+  "..ABBhhhhBBA..",
+  ".AABBBBBBBBAA.",
+  ".A.BBBBBBBB.A.",
+  ".A.BBBBBBBB.A.",
+  "...BBBBBBBB...",
+  "...BB....BB...",
+  "...LL....LL...",
+  "...LL....LL...",
+  "..LL......LL..",
+  "..L........L..",
+];
+
+const ALIEN_WALK_B = [
+  "....HHHHHH....",
+  "...HhHHHHhH...",
+  "..HhHHHHHHhH..",
+  "..HEEHHHHEEH..",
+  "..HEWEHHHEWEH.",
+  "..HHHHmmHHHH..",
+  "...HHHmmHHH...",
+  "....HHHHHH....",
+  "...BBBBBBBB...",
+  "..ABBhhhhBBA..",
+  ".AABBBBBBBBAA.",
+  ".A.BBBBBBBB.A.",
+  ".A.BBBBBBBB.A.",
+  "...BBBBBBBB...",
+  "...BB....BB...",
+  "..LL......LL..",
+  ".LL........LL.",
+  ".LL........LL.",
+  "..L........L..",
+];
+
+const ALIEN_ATTACK = [
+  "....HHHHHH....",
+  "...HhHHHHhH...",
+  "..HhHHHHHHhH..",
+  "..HEEHHHHEEH..",
+  "..HEWEHHHEWEH.",
+  "..HHmmmmHHHH..",
+  "...HHmmmHHH...",
+  "....HHHHHH....",
+  "...BBBBBBBB...",
+  "..pBBhhhhBBp..",
+  ".ppBBBBBBBBpp.",
+  ".ApBBBBBBBBpA.",
+  ".A.BBBBBBBB.A.",
+  "...BBBBBBBB...",
+  "...BB....BB...",
+  "...LL....LL...",
+  "...LL....LL...",
+  "..LL......LL..",
+  "..L........L..",
+];
+
+const ALIEN_PAIN = [
+  "....HHHHHH....",
+  "...HhHHHHhH...",
+  "..HhHHHHHHhH..",
+  "..HxxHHHHHxxH.",
+  "..HxExHHHExEH.",
+  "..HHHHmmHHHH..",
+  "...HHHmmHHH...",
+  "....HHHHHH....",
+  "...BBBBBBBB...",
+  "..ABBhhhhBBA..",
+  ".A.BBBBBBBB.A.",
+  "..ABBBBBBBA...",
+  "..ABBBBBBBA...",
+  "...BBBBBBBB...",
+  "...BB....BB...",
+  "...LL....LL...",
+  "...LL....LL...",
+  "..LL......LL..",
+  "..L........L..",
+];
+
+// ------------------------------------------------ comandante alien (roxo)
 const OFFICER_PAL = {
-  H: "#3c4350",
-  s: "#e3b48c",
-  e: "#14161a",
-  m: "#5d3b26",
-  O: "#3c1512",
-  u: "#8b93a4",
-  d: "#5c6577",
-  B: "#1c1c20",
-  b: "#191a1e",
-  g: "#1d1e22",
-  G: "#383b42",
-  k: "#c9c2b2",
+  H: "#8e44ad",
+  h: "#c98ff0",
+  d: "#6a2fa0",
+  B: "#d8b4f2",
+  E: "#120818",
+  W: "#ffd6ff",
+  m: "#2a1040",
+  L: "#5d2790",
+  A: "#6a2fa0",
+  p: "#ff6be0",
+  C: "#ffd94a", // crista
 };
 
-// ------------------------------------------------ corpse (floor)
-const CORPSE_ROWS = [
-  "....................",
-  "......rrRRRRrr......",
-  "...rrRRuuuuRRRRrr...",
-  "..RRuuuuuuuuuuuRRR..",
-  ".rRRuHHsuuuuuuuuRRr.",
-  "..RRuuuuuuuuuuRRRR..",
-  "...rrRRuuuuRRRRrr...",
-  "......rrRRRRrr......",
+const OFFICER_WALK_A = [
+  "......CC......",
+  ".....CCCC.....",
+  "....HHHHHH....",
+  "...HhHHHHhH...",
+  "..HEEHHHHEEH..",
+  "..HEWEHHHEWEH.",
+  "..HHHHmmHHHH..",
+  "....HHHHHH....",
+  "...BBBBBBBB...",
+  "..ABBhhhhBBA..",
+  ".AABBBBBBBBAA.",
+  ".A.BBBBBBBB.A.",
+  ".A.BBBBBBBB.A.",
+  "...BBBBBBBB...",
+  "...BB....BB...",
+  "...LL....LL...",
+  "...LL....LL...",
+  "..LL......LL..",
+  "..L........L..",
 ];
 
-const CORPSE_PAL = {
-  R: "#8a0f0f",
-  r: "#560a0a",
-  u: "#4c5831",
-  H: "#3a4426",
-  s: "#c49a6e",
+const OFFICER_WALK_B = [
+  "......CC......",
+  ".....CCCC.....",
+  "....HHHHHH....",
+  "...HhHHHHhH...",
+  "..HEEHHHHEEH..",
+  "..HEWEHHHEWEH.",
+  "..HHHHmmHHHH..",
+  "....HHHHHH....",
+  "...BBBBBBBB...",
+  "..ABBhhhhBBA..",
+  ".AABBBBBBBBAA.",
+  ".A.BBBBBBBB.A.",
+  ".A.BBBBBBBB.A.",
+  "...BBBBBBBB...",
+  "...BB....BB...",
+  "..LL......LL..",
+  ".LL........LL.",
+  ".LL........LL.",
+  "..L........L..",
+];
+
+const OFFICER_ATTACK = [
+  "......CC......",
+  ".....CCCC.....",
+  "....HHHHHH....",
+  "...HhHHHHhH...",
+  "..HEEHHHHEEH..",
+  "..HEWEHHHEWEH.",
+  "..HHmmmmHHHH..",
+  "....HHHHHH....",
+  "...BBBBBBBB...",
+  "..pBBhhhhBBp..",
+  ".ppBBBBBBBBpp.",
+  ".ApBBBBBBBBpA.",
+  ".A.BBBBBBBB.A.",
+  "...BBBBBBBB...",
+  "...BB....BB...",
+  "...LL....LL...",
+  "...LL....LL...",
+  "..LL......LL..",
+  "..L........L..",
+];
+
+const OFFICER_PAIN = [
+  "......CC......",
+  ".....CCCC.....",
+  "....HHHHHH....",
+  "...HhHHHHhH...",
+  "..HxxHHHHHxxH.",
+  "..HxExHHHExEH.",
+  "..HHHHmmHHHH..",
+  "....HHHHHH....",
+  "...BBBBBBBB...",
+  "..ABBhhhhBBA..",
+  ".A.BBBBBBBB.A.",
+  "..ABBBBBBBA...",
+  "..ABBBBBBBA...",
+  "...BBBBBBBB...",
+  "...BB....BB...",
+  "...LL....LL...",
+  "...LL....LL...",
+  "..LL......LL..",
+  "..L........L..",
+];
+
+// ------------------------------------------------ gosma (corpo dissolvido)
+const GOO_PAL = {
+  g: "#3fae4e",
+  G: "#2c8a3e",
+  E: "#0b120b",
+  W: "#c8ffd0",
+};
+const GOO_ROWS = [
+  "....gggggg....",
+  "..gGggggggGg..",
+  ".ggggEggWgggg.",
+  ".gGggggggggGg.",
+  "..gg..ggg..gg.",
+];
+const GOO_OFFICER_PAL = {
+  g: "#a365c9",
+  G: "#7a3fa0",
+  E: "#120818",
+  W: "#ffd6ff",
 };
 
-const CORPSE_OFFICER_PAL = { ...CORPSE_PAL, u: "#707888", H: "#31363f" };
-
-// ------------------------------------------------ pickups
-const MEDKIT_ROWS = [
-  "............",
-  ".wwwwwwwwww.",
-  ".wwwwRRwwww.",
-  ".wwwwRRwwww.",
-  ".wwRRRRRRww.",
-  ".wwRRRRRRww.",
-  ".wwwwRRwwww.",
-  ".wwwwRRwwww.",
-  ".wwwwwwwwww.",
-  ".dddddddddd.",
-  "............",
+// ------------------------------------------------ guaraná (vida)
+const GUARANA_PAL = {
+  k: "#f2b21c", // tampa
+  b: "#1f6e38", // vidro escuro
+  B: "#2fa353", // vidro
+  L: "#f0ead8", // rótulo
+  r: "#c8322b", // faixa do rótulo
+};
+const GUARANA_ROWS = [
+  "...kkkk...",
+  "...bbbb...",
+  "..bBBBBb..",
+  ".bBBBBBBb.",
+  ".bLLLLLLb.",
+  ".bLrrrrLb.",
+  ".bLLLLLLb.",
+  ".bBBBBBBb.",
+  ".bBBBBBBb.",
+  ".bBBBBBBb.",
+  ".bBBBBBBb.",
+  "..bbbbbb..",
 ];
-const MEDKIT_PAL = { w: "#e8e4da", R: "#d81f1f", d: "#9a958a" };
 
+// ------------------------------------------------ caixa de munição
+const AMMO_PAL = {
+  K: "#6e5c33",
+  d: "#9c8752",
+  k: "#8a7a4a",
+  y: "#e8c34a",
+  M: "#5a4c28",
+};
 const AMMO_ROWS = [
-  "............",
-  ".oooooooooo.",
-  ".oyyoyyoyyo.",
-  ".oooooooooo.",
-  ".oddddddddo.",
-  ".oddddddddo.",
-  ".oooooooooo.",
-  "............",
+  "KKKKKKKKKKKK",
+  "KddddddddddK",
+  "KdyydyydyydK",
+  "KdyydyydyydK",
+  "KddddddddddK",
+  "KkkkkkkkkkkK",
+  "KkMMMMMMMMkK",
+  "KkkkkkkkkkkK",
+  "KddddddddddK",
+  "KKKKKKKKKKKK",
 ];
-const AMMO_PAL = { o: "#5a5f33", y: "#d9a441", d: "#3d4122" };
 
-const TREASURE_ROWS = [
-  "....gggg....",
-  "...gggggg...",
-  "...g.gg.g...",
-  "...gggggg...",
-  "....gggg....",
-  "....g..g....",
-  "....g..g....",
-  "...gggggg...",
-  "..gggggggg..",
-  "............",
+// ------------------------------------------------ esmeralda (tesouro)
+const GEM_PAL = {
+  E: "#1a7a44",
+  e: "#2ec46b",
+  w: "#baf7cf",
+  W: "#eafff2",
+};
+const GEM_ROWS = [
+  "...EEEE...",
+  "..EeeeeE..",
+  ".EeeWweeE.",
+  ".EeeeeeeE.",
+  "..EeeeeE..",
+  "...EeeE...",
+  "....EE....",
 ];
-const TREASURE_PAL = { g: "#f2b21c" };
 
+// ------------------------------------------------ coroa imperial
+const CROWN_PAL = {
+  g: "#f2b21c",
+  G: "#b8860b",
+  e: "#c8322b",
+  u: "#1f6ec8",
+};
 const CROWN_ROWS = [
-  "............",
-  ".g..g..g..g.",
-  ".g.gg.gg.g..",
-  ".gggggggggg.",
-  ".gRggyygRgg.",
-  ".gggggggggg.",
-  "..gggggggg..",
-  "............",
+  ".....gg.....",
+  ".....Gg.....",
+  "..g..gg..g..",
+  ".gGg.gg.gGg.",
+  "gGGgGGGGgGGg",
+  "gGeGguGGeGeg",
+  "gggggggggggg",
 ];
-const CROWN_PAL = { g: "#f2b21c", R: "#d81f1f", y: "#ffe08a" };
 
-// ------------------------------------------------ muzzle flash
+// ------------------------------------------------ clarão de disparo
+const MUZZLE_PAL = { y: "#fff3b0", Y: "#ffd94a", o: "#f28c1c" };
 const MUZZLE_ROWS = [
-  "....yy....",
-  "y...YY...y",
-  ".y.YYYY.y.",
-  "..YYYYYY..",
-  "yyYYWWYYyy",
-  "yyYYWWYYyy",
-  "..YYYYYY..",
-  ".y.YYYY.y.",
-  "y...YY...y",
-  "....yy....",
+  "....y....",
+  "...yYy...",
+  "y..yYy..y",
+  ".YoYYYoY.",
+  "yYYoOoYYy".replace("O", "y"),
+  ".YoYYYoY.",
+  "y..yYy..y",
+  "...yYy...",
+  "....y....",
 ];
-const MUZZLE_PAL = { y: "#f2b21c", Y: "#ffd94a", W: "#fff6d0" };
 
-// ------------------------------------------------ weapon viewmodels
+// ------------------------------------------------ armas (visão em 1ª pessoa)
+const WEAPON_PAL = { g: "#1d1e22", G: "#3c3f46", k: "#a5673f", K: "#7c4a2c" };
 const PISTOL_ROWS = [
   "........gg........",
   "........gg........",
@@ -258,8 +369,6 @@ const PISTOL_ROWS = [
   "....kkkkkkkkkkk...",
   "...kkkkkkkkkkkkk..",
 ];
-const WEAPON_PAL = { g: "#1d1e22", G: "#3c3f46", k: "#e0ad7e", K: "#c48f5f" };
-
 const MG_ROWS = [
   "...........gggg...........",
   "...........gGGg...........",
@@ -284,7 +393,7 @@ const MG_ROWS = [
   ".......kkkkkkkkkkkk.......",
 ];
 
-/** brilho radial aditivo (tochas, tesouros) */
+/** brilho radial aditivo (lampiões, esmeraldas) */
 function glowSprite(inner: string, mid: string): HTMLCanvasElement {
   const c = makeCanvas(64, 64);
   const g = c.getContext("2d")!;
@@ -300,6 +409,7 @@ function glowSprite(inner: string, mid: string): HTMLCanvasElement {
 export interface SpriteSet {
   glowWarm: HTMLCanvasElement;
   glowGold: HTMLCanvasElement;
+  glowGreen: HTMLCanvasElement;
   guardWalkA: HTMLCanvasElement;
   guardWalkB: HTMLCanvasElement;
   guardAttack: HTMLCanvasElement;
@@ -322,20 +432,21 @@ export interface SpriteSet {
 export function buildSprites(): SpriteSet {
   return {
     glowWarm: glowSprite("rgba(255,176,64,0.6)", "rgba(255,140,40,0.18)"),
-    glowGold: glowSprite("rgba(255,224,120,0.55)", "rgba(255,200,80,0.15)"),
-    guardWalkA: drawPixels(GUARD_ROWS_WALK_A, GUARD_PAL),
-    guardWalkB: drawPixels(GUARD_ROWS_WALK_B, GUARD_PAL),
-    guardAttack: drawPixels(GUARD_ROWS_ATTACK, GUARD_PAL),
-    guardPain: drawPixels(GUARD_ROWS_PAIN, GUARD_PAL),
-    officerWalkA: drawPixels(GUARD_ROWS_WALK_A, OFFICER_PAL),
-    officerWalkB: drawPixels(GUARD_ROWS_WALK_B, OFFICER_PAL),
-    officerAttack: drawPixels(GUARD_ROWS_ATTACK, OFFICER_PAL),
-    officerPain: drawPixels(GUARD_ROWS_PAIN, OFFICER_PAL),
-    corpse: drawPixels(CORPSE_ROWS, CORPSE_PAL),
-    corpseOfficer: drawPixels(CORPSE_ROWS, CORPSE_OFFICER_PAL),
-    medkit: drawPixels(MEDKIT_ROWS, MEDKIT_PAL),
+    glowGold: glowSprite("rgba(255,214,90,0.55)", "rgba(255,190,60,0.15)"),
+    glowGreen: glowSprite("rgba(120,255,170,0.5)", "rgba(80,220,140,0.14)"),
+    guardWalkA: drawPixels(ALIEN_WALK_A, ALIEN_PAL),
+    guardWalkB: drawPixels(ALIEN_WALK_B, ALIEN_PAL),
+    guardAttack: drawPixels(ALIEN_ATTACK, ALIEN_PAL),
+    guardPain: drawPixels(ALIEN_PAIN, ALIEN_PAL),
+    officerWalkA: drawPixels(OFFICER_WALK_A, OFFICER_PAL),
+    officerWalkB: drawPixels(OFFICER_WALK_B, OFFICER_PAL),
+    officerAttack: drawPixels(OFFICER_ATTACK, OFFICER_PAL),
+    officerPain: drawPixels(OFFICER_PAIN, OFFICER_PAL),
+    corpse: drawPixels(GOO_ROWS, GOO_PAL),
+    corpseOfficer: drawPixels(GOO_ROWS, GOO_OFFICER_PAL),
+    medkit: drawPixels(GUARANA_ROWS, GUARANA_PAL),
     ammo: drawPixels(AMMO_ROWS, AMMO_PAL),
-    treasure: drawPixels(TREASURE_ROWS, TREASURE_PAL),
+    treasure: drawPixels(GEM_ROWS, GEM_PAL),
     crown: drawPixels(CROWN_ROWS, CROWN_PAL),
     muzzle: drawPixels(MUZZLE_ROWS, MUZZLE_PAL),
     pistol: drawPixels(PISTOL_ROWS, WEAPON_PAL),

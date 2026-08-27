@@ -93,20 +93,22 @@ export class Sfx {
         this.noise(0.08, 0.75, 2400, 0.7);
         this.tone("square", 170, 70, 0.06, 0.4);
         break;
-      case "enemyShoot":
-        this.noise(0.16, 0.45, 1100, 1);
-        this.tone("sawtooth", 120, 50, 0.12, 0.22);
+      case "enemyShoot": // raio de plasma
+        this.tone("sine", 1400, 300, 0.18, 0.3);
+        this.tone("square", 900, 250, 0.14, 0.16);
         break;
-      case "pain":
-        this.tone("square", 340, 130, 0.14, 0.3);
+      case "pain": // guincho alienígena
+        this.tone("sawtooth", 620, 180, 0.14, 0.3);
+        this.tone("square", 980, 400, 0.08, 0.16, 0.02);
         break;
-      case "death":
-        this.tone("sawtooth", 220, 45, 0.42, 0.35);
-        this.noise(0.3, 0.3, 500, 0.6);
+      case "death": // derretendo em gosma
+        this.tone("sawtooth", 900, 60, 0.5, 0.32);
+        this.tone("sawtooth", 450, 40, 0.45, 0.22, 0.06);
+        this.noise(0.35, 0.25, 700, 0.6);
         break;
-      case "alert":
-        this.tone("square", 520, 500, 0.07, 0.28);
-        this.tone("square", 400, 380, 0.09, 0.28, 0.09);
+      case "alert": // uivo de alarme alien
+        this.tone("sawtooth", 240, 780, 0.15, 0.26);
+        this.tone("sawtooth", 780, 300, 0.13, 0.26, 0.14);
         break;
       case "pickup":
         this.tone("square", 660, 660, 0.06, 0.25);
@@ -117,8 +119,9 @@ export class Sfx {
         this.tone("square", 1175, 1175, 0.06, 0.22, 0.07);
         this.tone("square", 1568, 1568, 0.1, 0.22, 0.14);
         break;
-      case "health":
-        this.tone("sine", 440, 720, 0.16, 0.3);
+      case "health": // gole de guaraná
+        this.tone("sine", 340, 520, 0.09, 0.28);
+        this.tone("sine", 340, 540, 0.1, 0.28, 0.12);
         break;
       case "door":
         this.tone("sawtooth", 80, 150, 0.35, 0.2);

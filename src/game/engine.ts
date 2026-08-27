@@ -485,7 +485,7 @@ export class Game {
   }
 
   private spawnBlood(x: number, y: number, n: number) {
-    const colors = ["#d81f1f", "#8a0f0f", "#a31616"];
+    const colors = ["#4cc95e", "#2c8a3e", "#7fe08a"]; // gosma alienígena
     for (let i = 0; i < n; i++) {
       this.particles.push({
         x, y,
@@ -1058,7 +1058,8 @@ export class Game {
     }
     for (const p of this.pickups) {
       if (p.taken || (p.type !== "treasure" && p.type !== "crown")) continue;
-      this.drawBillboard(this.spr.glowGold, p.x, p.y, 0.5, {
+      const glow = p.type === "crown" ? this.spr.glowGold : this.spr.glowGreen;
+      this.drawBillboard(glow, p.x, p.y, 0.5, {
         alpha: 0.3 + 0.15 * Math.sin(tsec * 4 + p.phase),
         liftPx: 0.02,
       });
@@ -1238,8 +1239,8 @@ export class Game {
     g.fillStyle = "rgba(8,9,11,0.92)";
     g.fillRect(0, 0, w * S, h * S);
     const colors: Record<number, string> = {
-      1: "#8a3123", 2: "#71787f", 3: "#3c4f96", 4: "#6f4a22",
-      5: "#f2b21c", 6: "#c9a227", 7: "#a31616", 8: "#e07b1f",
+      1: "#8a4030", 2: "#78808a", 3: "#2e63b8", 4: "#c04aa8",
+      5: "#f2b21c", 6: "#c9a227", 7: "#009739", 8: "#e07b1f",
     };
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
@@ -1294,14 +1295,21 @@ export class Game {
     g.fillStyle = "#14161a";
     g.fillRect(0, 0, s, s);
     const hurt = this.dmgFlash > 0.25;
-    // cabelo
-    g.fillStyle = "#d8b850";
-    g.fillRect(6, 3, 20, 6);
-    g.fillRect(6, 8, 3, 8);
-    g.fillRect(23, 8, 3, 8);
-    // rosto
-    g.fillStyle = hurt ? "#e89a76" : "#e3b48c";
+    // rosto (Agente Sampa)
+    g.fillStyle = hurt ? "#c07a4e" : "#a5673f";
     g.fillRect(8, 7, 16, 17);
+    // boné da T.C.E. (verde c/ faixa amarela)
+    g.fillStyle = "#1a7a35";
+    g.fillRect(6, 2, 20, 5);
+    g.fillRect(7, 7, 18, 2);
+    g.fillStyle = "#f2b21c";
+    g.fillRect(7, 6, 18, 1);
+    g.fillStyle = "#145d29";
+    g.fillRect(6, 8, 20, 1); // aba
+    // costeletas
+    g.fillStyle = "#2b1c10";
+    g.fillRect(8, 9, 1, 6);
+    g.fillRect(23, 9, 1, 6);
     // olhos
     const ey = hurt ? 13 : 12;
     g.fillStyle = "#f4f0e6";
@@ -1324,16 +1332,16 @@ export class Game {
     g.fillStyle = "#5d3b26";
     if (this.hp <= 35 || hurt) g.fillRect(13, 20, 7, 3);
     else g.fillRect(13, 21, 6, 1);
-    // sangue conforme a vida cai
-    const blood = Math.floor(((100 - this.hp) / 100) * 22);
-    g.fillStyle = "#a31616";
-    for (let i = 0; i < blood; i++) {
+    // gosma alien grudada conforme a vida cai
+    const goo = Math.floor(((100 - this.hp) / 100) * 22);
+    g.fillStyle = "#3fae4e";
+    for (let i = 0; i < goo; i++) {
       const bx = 8 + ((i * 7919) % 16);
       const by = 8 + ((i * 104729) % 15);
       g.fillRect(bx, by, 1 + (i % 2), 1);
     }
     if (this.hp <= 0) {
-      g.fillStyle = "rgba(120,0,0,0.55)";
+      g.fillStyle = "rgba(40,120,60,0.55)";
       g.fillRect(8, 7, 16, 17);
     }
   }

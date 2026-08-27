@@ -40,9 +40,21 @@ function HeartIcon() {
   );
 }
 
+function AlienIcon({ className }: { className?: string }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" className={className}>
+      <path d="M7 1C4 1 2 3.4 2 6.2c0 2.3 1.6 3.8 3 4.4V13h4v-2.4c1.4-.6 3-2.1 3-4.4C12 3.4 10 1 7 1Z" fill="#4cc95e" />
+      <ellipse cx="4.8" cy="6" rx="1.4" ry="1.9" fill="#0b120b" />
+      <ellipse cx="9.2" cy="6" rx="1.4" ry="1.9" fill="#0b120b" />
+      <circle cx="4.4" cy="5.4" r="0.5" fill="#c8ffd0" />
+      <circle cx="8.8" cy="5.4" r="0.5" fill="#c8ffd0" />
+    </svg>
+  );
+}
+
 const INITIAL_HUD: HudData = {
   hp: 100, ammo: 40, score: 0, lives: 3, weapon: 0,
-  levelName: "ANDAR 1", fps: 0, minimap: false, kills: 0, totalKills: 0, time: 0,
+  levelName: "Metrô Sé", fps: 0, minimap: false, kills: 0, totalKills: 0, time: 0,
 };
 
 export default function App() {
@@ -72,7 +84,7 @@ export default function App() {
   return (
     <div className="h-full w-full flex flex-col bg-black select-none overflow-hidden">
       {/* ------------------------------------------------ arena do jogo */}
-      <div className="relative flex-1 min-h-0 flex items-center justify-center bg-[#050506]">
+      <div className="relative flex-1 min-h-0 flex items-center justify-center bg-[#04060a]">
         <div className="relative game-frame">
           <canvas
             ref={canvasRef}
@@ -114,18 +126,29 @@ export default function App() {
 
           {/* ------------------------------ overlays de estado */}
           {screen === "title" && (
-            <div className="absolute inset-0 overlay-dim flex flex-col items-center justify-center gap-5 text-center px-4">
+            <div className="absolute inset-0 overlay-dim flex flex-col items-center justify-center gap-4 text-center px-4">
               <div>
-                <p className="text-[9px] tracking-[4px] text-[#f2b21c] mb-2 drop-shadow-hard">
-                  RAYCAST ENGINE • 320×200 • TRIBUTO À ERA DOS
+                <p className="text-[8px] tracking-[3px] text-[#4cc95e] mb-2 drop-shadow-hard">
+                  T.C.E. — TROPA DE CAÇA EXTRATERRESTRE • SP, 23H47
                 </p>
-                <h1 className="font-display title-glow text-[92px] leading-none text-[#e8231d] tracking-wide">
-                  WOLF&nbsp;3D
+                <h1 className="font-logo leading-[0.85]">
+                  <span className="block text-2xl text-[#e8f5e9] tracking-[8px] drop-shadow-hard">OPERAÇÃO</span>
+                  <span className="block text-[96px] text-[#ffd94a] title-glow">SAMPA</span>
                 </h1>
-                <p className="text-[8px] text-white/70 mt-3 drop-shadow-hard">
-                  FUGA DO CASTELO — ELIMINE OU CORRA. ACHE O ELEVADOR DOURADO.
+                <p className="text-[8px] text-white/70 mt-2 drop-shadow-hard">
+                  CAÇADA ALIENÍGENA NO CORAÇÃO DE SÃO PAULO
                 </p>
               </div>
+
+              <div className="hud-inset px-5 py-3 max-w-[380px] text-left border-l-4 border-l-[#4cc95e]">
+                <p className="font-term text-[17px] leading-[1.15] text-[#cfe6d4]">
+                  Um disco caiu no Vale do Anhangabaú e os túneis do Metrô Sé
+                  viraram ninho — o Mercadão, despensa. Você é o
+                  <span className="text-[#ffd94a]"> AGENTE SAMPA</span>. Limpe os
+                  andares, pegue o elevador de fuga e mande os verdes de volta pra casa.
+                </p>
+              </div>
+
               <button
                 className="menu-btn menu-btn-primary"
                 onClick={(e) => {
@@ -133,9 +156,10 @@ export default function App() {
                   g()?.startGame();
                 }}
               >
-                INICIAR MISSÃO
+                COMEÇAR A CAÇADA
               </button>
               <p className="blink text-[10px] text-[#ffd94a] drop-shadow-hard">PRESSIONE ENTER</p>
+
               <div className="hud-inset px-5 py-4 text-[8px] text-white/85 grid grid-cols-2 gap-x-8 gap-y-2.5 text-left">
                 <p><Key>W</Key> <Key>A</Key> <Key>S</Key> <Key>D</Key> MOVER</p>
                 <p><Key>←</Key> <Key>→</Key> GIRAR / MOUSE</p>
@@ -147,14 +171,15 @@ export default function App() {
                 <p><Key>M</Key> MAPA</p>
               </div>
               <p className="text-[7px] text-white/40">
-                100% PROCEDURAL — TEXTURAS, SPRITES E ÁUDIO GERADOS POR CÓDIGO
+                100% PROCEDURAL — RAYCASTING 320×200 • FEITO EM SÃO PAULO
               </p>
             </div>
           )}
 
           {screen === "paused" && (
             <div className="absolute inset-0 overlay-dim flex flex-col items-center justify-center gap-6">
-              <h2 className="font-display text-7xl text-[#f2b21c] drop-shadow-hard">PAUSA</h2>
+              <h2 className="font-logo text-7xl text-[#ffd94a] drop-shadow-hard">PAUSA</h2>
+              <p className="font-term text-[18px] text-white/60">os aliens tão de olho em você…</p>
               <button
                 className="menu-btn"
                 onClick={(e) => {
@@ -172,9 +197,10 @@ export default function App() {
 
           {screen === "dead" && (
             <div className="absolute inset-0 overlay-dim flex flex-col items-center justify-center gap-5 text-center">
-              <h2 className="font-display title-glow text-8xl text-[#e8231d]">VOCÊ CAIU</h2>
-              <p className="text-[10px] text-white/80 drop-shadow-hard">
-                VIDAS RESTANTES: <span className="hud-number">{hud.lives}</span>
+              <h2 className="font-logo title-glow text-8xl text-[#e8231d]">VOCÊ CAIU</h2>
+              <p className="font-term text-[18px] text-white/80">
+                a gosma quase te levou… vidas restantes:{" "}
+                <span className="hud-number">{hud.lives}</span>
               </p>
               <button
                 className="menu-btn menu-btn-primary"
@@ -191,7 +217,10 @@ export default function App() {
 
           {screen === "gameover" && (
             <div className="absolute inset-0 overlay-dim flex flex-col items-center justify-center gap-5 text-center px-4">
-              <h2 className="font-display title-glow text-8xl text-[#e8231d]">FIM DE JOGO</h2>
+              <h2 className="font-logo title-glow text-8xl text-[#e8231d]">FIM DE JOGO</h2>
+              <p className="font-term text-[18px] text-white/80">
+                a nave-mãe pousou no Ibirapuera… são paulo é deles.
+              </p>
               <p className="text-[10px] text-white/80 drop-shadow-hard">
                 PONTUAÇÃO FINAL: <span className="hud-number">{hud.score}</span>
               </p>
@@ -202,7 +231,7 @@ export default function App() {
                   g()?.startGame();
                 }}
               >
-                REINICIAR MISSÃO
+                TENTAR DE NOVO
               </button>
               <p className="blink text-[9px] text-[#ffd94a]">PRESSIONE ENTER</p>
             </div>
@@ -212,26 +241,28 @@ export default function App() {
             <div className="absolute inset-0 overlay-dim flex flex-col items-center justify-center gap-5 text-center px-4">
               {screen === "levelcomplete" ? (
                 <>
-                  <p className="text-[9px] tracking-[3px] text-[#f2b21c] drop-shadow-hard">{stats.levelName}</p>
-                  <h2 className="font-display text-7xl text-[#f2b21c] drop-shadow-hard">ANDAR COMPLETO</h2>
+                  <p className="text-[9px] tracking-[3px] text-[#4cc95e] drop-shadow-hard">
+                    {stats.levelName.toUpperCase()}
+                  </p>
+                  <h2 className="font-logo text-7xl text-[#ffd94a] drop-shadow-hard">ANDAR LIMPO</h2>
                 </>
               ) : (
                 <>
-                  <h2 className="font-display text-8xl text-[#f2b21c] drop-shadow-hard">MISSÃO CUMPRIDA</h2>
-                  <p className="text-[9px] text-white/75 drop-shadow-hard">
-                    VOCÊ ESCAPOU DO CASTELO. OS GUARDAS QUE LAMENTEM.
+                  <h2 className="font-logo title-glow text-8xl text-[#4cc95e]">SAMPA LIVRE</h2>
+                  <p className="font-term text-[18px] text-white/80">
+                    são paulo é nossa de novo. vai um pastel pra comemorar?
                   </p>
                 </>
               )}
               <div className="hud-inset px-6 py-4 w-[300px] text-[#f3e2b8]">
                 <div className="stat-row">
-                  <span>BAIXAS</span>
+                  <span>ALIENS ELIMINADOS</span>
                   <span className="hud-number text-[10px]">
                     {stats.kills}/{stats.totalKills} • {pct(stats.kills, stats.totalKills)}%
                   </span>
                 </div>
                 <div className="stat-row">
-                  <span>TESOUROS</span>
+                  <span>RELÍQUIAS</span>
                   <span className="hud-number text-[10px]">
                     {stats.treasures}/{stats.totalTreasures} • {pct(stats.treasures, stats.totalTreasures)}%
                   </span>
@@ -240,9 +271,9 @@ export default function App() {
                   <span>TEMPO</span>
                   <span className="hud-number text-[10px]">{fmtTime(stats.time)}</span>
                 </div>
-                <div className="stat-row" style={{ borderBottom: "none" }}>
+                <div className="stat-row">
                   <span>PONTOS</span>
-                  <span className="hud-number text-[10px]">{stats.score}</span>
+                  <span className="hud-number text-[10px] text-[#ffd94a]">{stats.score}</span>
                 </div>
               </div>
               {screen === "levelcomplete" ? (
@@ -272,53 +303,72 @@ export default function App() {
         </div>
       </div>
 
-      {/* ------------------------------------------------ HUD de aço */}
-      <div className="hud-plate shrink-0 h-[92px] flex items-stretch px-3 gap-3">
-        {/* rosto */}
-        <div className="flex items-center gap-2">
-          <div className="hud-inset p-1">
-            <canvas ref={faceRef} width={32} height={32} className="block pixelated w-[52px] h-[52px]" />
+      {/* ------------------------------------------------ HUD estilo Wolf3D */}
+      <div className="shrink-0 hud-steel">
+        <div className="flex items-stretch gap-2 px-3 py-2">
+          <HudCell label="MUNIÇÃO">
+            <div className="flex items-end gap-2">
+              <span className={`hud-number text-3xl ${hud.ammo <= 5 ? "text-[#ff5a4a]" : ""}`}>
+                {String(hud.ammo).padStart(2, "0")}
+              </span>
+              <span className="text-white/50 pb-1"><MgIcon dim={hud.ammo <= 5} /></span>
+            </div>
+          </HudCell>
+
+          <HudCell label="PONTOS" wide>
+            <span className="hud-number text-3xl text-[#ffd94a]">{hud.score}</span>
+          </HudCell>
+
+          {/* rosto */}
+          <div className="hud-bevel bg-black p-1 shrink-0">
+            <canvas ref={faceRef} width={32} height={32} className="block pixelated w-16 h-16" />
+          </div>
+
+          <HudCell label="VIDA">
+            <div className="flex items-end gap-2">
+              <span
+                className={`hud-number text-3xl ${
+                  hud.hp > 60 ? "text-[#6fe07a]" : hud.hp > 30 ? "text-[#ffd94a]" : "text-[#ff5a4a]"
+                }`}
+              >
+                {hud.hp}
+              </span>
+              <span className="pb-1"><HeartIcon /></span>
+            </div>
+          </HudCell>
+
+          <HudCell label="VIDAS">
+            <span className="hud-number text-3xl">{hud.lives}</span>
+          </HudCell>
+
+          <HudCell label="ARMA">
+            <div className="flex items-center gap-2">
+              <span className={hud.weapon === 0 ? "text-[#ffd94a]" : "text-white/25"}>
+                <PistolIcon />
+              </span>
+              <span className={hud.weapon === 1 ? "text-[#ffd94a]" : "text-white/25"}>
+                <MgIcon />
+              </span>
+            </div>
+            <p className="text-[7px] text-white/55 mt-0.5 tracking-wider">
+              {hud.weapon === 0 ? "PISTOLA" : "METRALHADORA"}
+            </p>
+          </HudCell>
+
+          {/* nível + status */}
+          <div className="ml-auto flex flex-col justify-between text-right py-0.5">
+            <p className="text-[8px] tracking-[2px] text-white/60">
+              OPERAÇÃO SAMPA • <span className="text-[#4cc95e]">{hud.levelName.toUpperCase()}</span>
+            </p>
+            <div className="flex items-center justify-end gap-3">
+              <span className="text-[8px] text-white/40 flex items-center gap-1">
+                <AlienIcon className="inline-block" /> {hud.kills}/{hud.totalKills}
+              </span>
+              <span className="text-[8px] text-white/40">{fmtTime(hud.time)}</span>
+              <span className="text-[8px] text-white/40">{hud.fps} FPS</span>
+            </div>
           </div>
         </div>
-
-        <HudCell label="SAÚDE">
-          <span className="hud-number text-[22px]">{hud.hp}</span>
-          <span className="hud-number text-[12px]">%</span>
-        </HudCell>
-
-        <HudCell label="PONTOS">
-          <span className="hud-number text-[18px]">{String(hud.score).padStart(6, "0")}</span>
-        </HudCell>
-
-        <HudCell label="VIDAS">
-          <span className="flex items-center gap-1.5">
-            <HeartIcon />
-            <span className="hud-number text-[22px]">{hud.lives}</span>
-          </span>
-        </HudCell>
-
-        <HudCell label="MUNIÇÃO">
-          <span className="hud-number text-[22px]">{hud.ammo}</span>
-        </HudCell>
-
-        {/* armas */}
-        <div className="flex-1 flex items-center justify-center gap-4">
-          <div className={`hud-inset px-3 py-2 flex items-center gap-2 ${hud.weapon === 0 ? "text-[#ffd94a]" : "text-white/35"}`}>
-            <span className="text-[8px]">1</span>
-            <PistolIcon dim={hud.weapon !== 0} />
-          </div>
-          <div className={`hud-inset px-3 py-2 flex items-center gap-2 ${hud.weapon === 1 ? "text-[#ffd94a]" : "text-white/35"}`}>
-            <span className="text-[8px]">2</span>
-            <MgIcon dim={hud.weapon !== 1} />
-          </div>
-        </div>
-
-        <HudCell label={hud.levelName} align="right">
-          <span className="hud-number text-[14px]">{fmtTime(hud.time)}</span>
-          <span className="block text-[8px] text-white/60 mt-1">
-            FPS {hud.fps} • <span className="text-[#ff7b3d]">{hud.kills}</span>/{hud.totalKills}
-          </span>
-        </HudCell>
       </div>
     </div>
   );
@@ -327,18 +377,20 @@ export default function App() {
 function HudCell({
   label,
   children,
+  wide,
   align = "left",
 }: {
   label: string;
   children: ReactNode;
+  wide?: boolean;
   align?: "left" | "right";
 }) {
   return (
-    <div className={`flex flex-col justify-center min-w-[96px] ${align === "right" ? "items-end text-right" : "items-start"}`}>
-      <span className="hud-label mb-1.5">{label}</span>
-      <div className="hud-inset px-3 py-2 flex items-baseline gap-1 min-w-[88px] justify-center">
-        {children}
-      </div>
+    <div className={`hud-inset px-3 py-1.5 flex flex-col justify-center ${wide ? "min-w-[140px]" : "min-w-[86px]"}`}>
+      <p className={`text-[7px] tracking-[2px] text-white/55 mb-0.5 ${align === "right" ? "text-right" : ""}`}>
+        {label}
+      </p>
+      <div className={align === "right" ? "text-right" : ""}>{children}</div>
     </div>
   );
 }

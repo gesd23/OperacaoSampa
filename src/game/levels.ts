@@ -1,8 +1,8 @@
-// Mapas dos andares. Legenda:
-// '#' tijolo | 'S' pedra | 'B' painel azul | 'W' madeira | 'F' tijolo c/ bandeira
-// 'D' porta | 'E' elevador de saída | 'x' gatilho de saída
-// 'P' jogador | 'G' guarda | 'O' oficial
-// 'h' kit médico | 'a' munição | 't' tesouro | 'T' coroa
+// Mapas dos andares — Operação Sampa. Legenda:
+// '#' tijolo paulista | 'S' concreto (Copan) | 'B' azulejo do metrô | 'W' muro de grafite
+// 'F' parede c/ bandeira | 'D' porta | 'E' elevador de saída | 'x' gatilho de saída
+// 'P' agente | 'G' rastejador alien | 'O' comandante alien
+// 'h' guaraná | 'a' caixa de munição | 't' esmeralda | 'T' coroa imperial
 
 export interface LevelDef {
   name: string;
@@ -11,8 +11,8 @@ export interface LevelDef {
 }
 
 const MAP_1: LevelDef = {
-  name: "ANDAR 1",
-  subtitle: "FUGA DO CASTELO",
+  name: "Metrô Sé",
+  subtitle: "TÚNEIS INFESTADOS",
   rows: [
     "########################",
     "#P.....................#",
@@ -42,8 +42,8 @@ const MAP_1: LevelDef = {
 };
 
 const MAP_2: LevelDef = {
-  name: "ANDAR 2",
-  subtitle: "BUNKER AZUL",
+  name: "Mercadão",
+  subtitle: "MERCADO MUNICIPAL",
   rows: [
     "########################",
     "#P.....................#",

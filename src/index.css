@@ -21,7 +21,15 @@ body {
 }
 
 .font-display {
-  font-family: "Pirata One", serif;
+  font-family: "Press Start 2P", monospace;
+}
+
+.font-logo {
+  font-family: "Bungee", "Press Start 2P", monospace;
+}
+
+.font-term {
+  font-family: "VT323", "Courier New", monospace;
 }
 
 .pixelated {
@@ -112,10 +120,10 @@ body {
 
 .title-glow {
   text-shadow:
-    0 0 18px rgba(216, 31, 31, 0.65),
-    0 0 60px rgba(216, 31, 31, 0.35),
+    0 0 18px rgba(76, 201, 94, 0.6),
+    0 0 60px rgba(76, 201, 94, 0.3),
     4px 4px 0 #000,
-    6px 6px 0 #4d0707;
+    6px 6px 0 #0d3b17;
   animation: title-pulse 2.6s ease-in-out infinite;
 }
 @keyframes title-pulse {
@@ -160,14 +168,14 @@ body {
   filter: brightness(0.9);
 }
 .menu-btn-primary {
-  color: #ffe9b0;
-  background: linear-gradient(180deg, #e04545, #9c1616 60%, #5f0b0b);
-  border-color: #ff9a8a #3d0404 #3d0404 #ff9a8a;
+  color: #fff3c4;
+  background: linear-gradient(180deg, #1fa84d, #0b6b2f 60%, #06401c);
+  border-color: #7fe0a0 #03280f #03280f #7fe0a0;
 }
 
 .overlay-dim {
   background:
-    radial-gradient(ellipse at 50% 38%, rgba(60, 8, 8, 0.35), rgba(0, 0, 0, 0.82) 75%);
+    radial-gradient(ellipse at 50% 38%, rgba(10, 46, 24, 0.42), rgba(0, 0, 0, 0.84) 75%);
 }
 
 .stat-row {
